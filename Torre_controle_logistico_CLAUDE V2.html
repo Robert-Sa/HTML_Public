@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torre de Controle Logístico 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f1f3fb;--card:#ffffff;--tx:#161a36;--mut:#666d8f;--ln:#e1e4f2;--a:#5562f0;--b:#f09a2a;--g:#0fa894;--r:#e4486a;color-scheme:light}
+[data-theme=dark]{--bg:#090b1a;--card:#14172e;--tx:#eef0ff;--mut:#949bc2;--ln:#272b4d;--a:#7c86ff;--b:#ffb454;--g:#2dd4bf;--r:#ff6b88;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{scroll-padding-top:150px}
+body{font:14px Manrope,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-left:92px;min-height:100vh}
+body::after{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 20% 20%,color-mix(in srgb,var(--a) 22%,transparent),transparent 40%),radial-gradient(circle at 80% 70%,color-mix(in srgb,var(--g) 16%,transparent),transparent 40%);animation:au 18s ease-in-out infinite alternate}
+@keyframes au{to{transform:translate(6%,-5%) scale(1.1)}}
+h1,h2,.v{font-family:Sora,sans-serif;letter-spacing:-.02em}h1{font-size:20px;margin-right:auto}h2{font-size:15px;margin-bottom:14px}
+nav{position:fixed;z-index:20;left:12px;top:12px;bottom:12px;width:68px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden;border-radius:24px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);box-shadow:0 20px 50px #0003;transition:width .3s}
+nav:hover,nav:focus-within{width:232px}nav button{display:flex;align-items:center;gap:14px;white-space:nowrap;padding:12px;border-radius:14px;border:0;background:none}
+nav svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:10px;z-index:9;margin:10px 20px 0;padding:14px 20px;border-radius:22px;background:color-mix(in srgb,var(--card) 65%,transparent);backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);box-shadow:0 12px 40px #0002}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select{font:inherit;font-weight:600;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:7px 15px;cursor:pointer;transition:.25s}
+button:hover,select:hover{border-color:var(--a);transform:translateY(-1px)}:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+nav button.on,button.on{background:linear-gradient(135deg,var(--a),var(--g));color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--a) 50%,transparent)}
+main{padding:20px;max-width:1500px;margin:auto}.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));margin-bottom:18px}
+.k{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px}
+.c{min-width:0;padding:20px;border-radius:24px;background:radial-gradient(420px circle at var(--x,-500px) var(--y,-500px),color-mix(in srgb,var(--a) 14%,transparent),transparent 45%),color-mix(in srgb,var(--card) 86%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 9%,transparent),0 18px 45px -18px #0005;transition:transform .3s}
+.k .c:hover{transform:translateY(-5px)}.view.on .c{animation:in .6s cubic-bezier(.2,.8,.2,1) backwards}@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.c b.v{display:block;font-size:26px;margin:6px 0}small{color:var(--mut)}.up{color:var(--r)}.dn{color:var(--g)}
+#hero{display:grid;grid-template-columns:minmax(220px,1fr) 2.4fr;gap:10px;align-items:center;margin-bottom:18px;color:#fff;background:linear-gradient(120deg,#171c52,#262b7a 55%,#0d5c66)}#hero[hidden]{display:none}
+#hero .v{font-size:56px}#hero small{color:#c3c9f5}#hero svg{width:100%}#hero [data-h]{cursor:pointer}
+.cv{position:relative;height:300px}.gz{text-align:center;cursor:pointer}.gz svg{display:block;width:100%;max-width:230px;margin:8px auto}
+.nd{transform-origin:100px 100px;animation:nd 1.2s cubic-bezier(.3,1.4,.5,1) both}@keyframes nd{from{transform:rotate(0)}}
+.sc{overflow-x:auto}table{width:100%;border-collapse:separate;border-spacing:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}
+td{background:color-mix(in srgb,var(--tx) 4%,transparent);transition:background .2s}td:first-child{border-radius:14px 0 0 14px;font-weight:700}td:last-child{border-radius:0 14px 14px 0}
+tbody tr{cursor:pointer}tbody tr:hover td,tr.sel td{background:color-mix(in srgb,var(--a) 22%,transparent)}tfoot td{font-weight:700}
+.chip{padding:3px 10px;border-radius:99px;font-weight:700;background:color-mix(in srgb,currentColor 15%,transparent)}
+.gt{min-width:760px}.gr{display:grid;grid-template-columns:190px 1fr;align-items:center;padding:3px 0}
+.tl{position:relative;height:30px;border-radius:99px;background:color-mix(in srgb,var(--tx) 5%,transparent)}
+.tl i{position:absolute;top:4px;height:22px;border-radius:99px;cursor:pointer;font:700 11px/22px Manrope;font-style:normal;color:#0b0e20;padding-left:9px;overflow:hidden;white-space:nowrap;animation:gw .9s ease backwards;transition:.2s}
+.tl i:hover{filter:brightness(1.15);transform:scaleY(1.2)}@keyframes gw{from{clip-path:inset(0 100% 0 0)}}
+details{margin:8px 0 0 14px;border-left:2px solid var(--a);padding-left:12px}summary{cursor:pointer;padding:9px 14px;border-radius:14px;background:color-mix(in srgb,var(--a) 12%,transparent)}
+label{display:block;margin-bottom:11px}input{width:100%;accent-color:var(--a)}
+@media(max-width:700px){body{padding:0 0 80px}nav,nav:hover,nav:focus-within{top:auto;right:12px;width:auto;flex-direction:row;justify-content:space-around}nav span{display:none}header{position:static;margin:10px}main{padding:10px}#hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="tabs"></nav>
+<header>
+<div class="bar" style="margin:0"><h1>Torre de Controle Logístico 2026</h1><button id="th">☀️ Modo Dia</button></div>
+<div class="bar"><select id="p"></select><select id="modal"></select><select id="hub"></select><select id="reg"></select><button id="clr">Limpar filtros</button><small id="ctx"></small></div>
+</header>
+<main>
+<div id="hero" class="c"></div>
+<div class="k" id="kpis"></div>
+<section class="view on">
+ <div class="k" id="gauges"></div>
+ <div class="grid">
+  <div class="c"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0 auto 0 0">Evolução mensal</h2><select id="met"><option value="cost">Custo acumulado</option><option value="km">Distância (km)</option><option value="ton">Toneladas</option></select></div><div class="cv"><canvas id="area"></canvas></div></div>
+  <div class="c"><h2>Orçado x Real por modal</h2><div class="cv"><canvas id="bm"></canvas></div></div>
+ </div>
+</section>
+<section class="view">
+ <div class="grid"><div class="c"><h2>Cascata: do orçado ao realizado</h2><div class="cv"><canvas id="wf"></canvas></div></div>
+ <div class="c"><h2>Ranking de desvios por rota</h2><div class="cv"><canvas id="rk"></canvas></div></div></div>
+ <div class="c sc" style="margin-bottom:14px"><h2>Acumulados (YTD jan–nov, YTG dez, FY)</h2><table id="acc"></table></div>
+</section>
+<section class="view">
+ <div class="grid"><div class="c"><h2>Árvore de indicadores</h2><div id="tree"></div><p id="det" style="margin-top:10px"><small>Clique em um indicador para ver como é calculado.</small></p></div>
+ <div class="c"><h2>Simulador What-If</h2><div id="sim"></div><button id="rst">Zerar simulação</button><div id="res" style="margin-top:12px"></div></div></div>
+</section>
+<section class="view"><div class="c sc" style="margin-bottom:14px"><h2>Janelas operacionais de um dia típico (00h–24h)</h2><div class="gt" id="gantt"></div><p id="gd" style="margin-top:10px"><small>Clique em uma barra para filtrar o hub.</small></p></div></section>
+<section class="view"><div class="grid"><div class="c"><h2>Custo por hub</h2><div class="cv"><canvas id="bh"></canvas></div></div><div class="c"><h2>Clientes atendidos por região</h2><div class="cv"><canvas id="bc"></canvas></div></div></div></section>
+<div class="c sc"><h2>Detalhamento por rota</h2><table id="tab"></table></div>
+<p style="margin-top:10px"><small>Dados simulados. Jan–nov: realizado. Dez: forecast.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),M='Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' '),S=[.9,.88,.96,.95,.99,.97,1,1.03,1.04,1.07,1.13,1.18];
+const R=[['VCP–MAO','Aéreo','VCP','Norte',190e3,48,2100,140,95.8,82,4],['GRU–REC','Aéreo','GRU','Nordeste',165e3,46,1750,210,96.4,84,3],['GRU–MIA','Aéreo','GRU','Internacional',240e3,52,2600,95,94.1,79,3],['VCP–POA','Aéreo','VCP','Sul',80e3,50,900,180,97,76,2],['SP–RJ','Rodoviário','GRU','Sudeste',620e3,7.9,9800,430,95.2,87,62],['SP–CWB','Rodoviário','CWB','Sul',540e3,7.4,8100,310,96.1,85,48],['SP–BSB','Rodoviário','BSB','Centro-Oeste',710e3,7.2,7400,260,93.4,81,55],['SSA–FOR','Rodoviário','REC','Nordeste',480e3,7.6,5200,190,91.8,78,39],['Urbano São Paulo','Last-mile','GRU','Sudeste',910e3,4.3,4300,2850,94.6,83,410],['Urbano Rio','Last-mile','GIG','Sudeste',520e3,4.5,2400,1620,90.9,80,230],['Urbano Recife','Last-mile','REC','Nordeste',330e3,4.1,1300,980,92.7,75,150],['Urbano Curitiba','Last-mile','CWB','Sul',280e3,4,1100,870,96.8,86,120]]
+.map((a,i)=>{const[n,modal,hub,reg,km,u,ton,cli,otif,oc,fr]=a,w=(m,k)=>Math.sin(i*7.3+m*2.1+k*4.7);
+return{n,modal,hub,reg,cli,fr,d:S.map((s,m)=>{const ko=km*s,kr=ko*(1+.012+.03*w(0,1)+.02*w(m,2)),b=kr*u,e={ko,kr,o:ko*u,vol:(kr-ko)*u,tar:b*(.022+.025*w(m,3)),rot:-b*(.016+.008*w(m,4)),man:b*(.004+.012*w(m,5)),desp:b*.009*w(m,6),to:ton*s,ton:ton*s*(kr/ko),ex:ton*s*9};e.r=e.o+e.vol+e.tar+e.rot+e.man+e.desp;e.ot=Math.min(99,otif+1.1*w(m,7))*e.ex;e.oc=(oc+2.5*w(m,8))*e.ex;return e})}});
+const F={p:'YTD',modal:'',hub:'',reg:'',rota:''};let tab=0,sort='r',C={};
+const months=p=>p=='YTD'?[...Array(11).keys()]:p=='YTG'?[11]:p=='FY'?[...Array(12).keys()]:[+p];
+const rows=skip=>R.filter(x=>['modal','hub','reg'].every(k=>k==skip||!F[k]||x[k]==F[k])&&(skip=='rota'||!F.rota||x.n==F.rota));
+function ag(rs,ms=months(F.p)){const t={o:0,r:0,ko:0,kr:0,vol:0,tar:0,rot:0,man:0,desp:0,to:0,ton:0,ex:0,ot:0,oc:0,cli:0,fr:0};rs.forEach(x=>{t.cli+=x.cli;t.fr+=x.fr;ms.forEach(m=>{for(const k in x.d[m])t[k]+=x.d[m][k]})});t.otif=t.ot/t.ex||0;t.occ=t.oc/t.ex||0;t.ck=t.r/t.kr||0;t.cko=t.o/t.ko||0;t.v=t.r-t.o;t.vp=t.v/t.o*100||0;return t}
+const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),mi=v=>'R$ '+nf(v/1e6,1)+' mi',sg=(v,f)=>(v>0?'+':'')+f(v),css=v=>getComputedStyle(document.documentElement).getPropertyValue('--'+v).trim();
+const tg=(k,v)=>{F[k]=F[k]==v&&k!='p'?'':v;if(k!='rota')F.rota='';draw()};
+function chart(id,type,labels,ds,click,extra={}){C[id]?.destroy();const ax={ticks:{color:css('mut')},grid:{color:css('ln')}};
+C[id]=new Chart($(id),{type,data:{labels,datasets:ds},options:{maintainAspectRatio:false,animation:still?false:{duration:900,easing:"easeOutQuart"},interaction:{mode:'index',intersect:false,axis:extra.indexAxis||'x'},onClick:(e,el)=>el[0]&&click&&click(labels[el[0].index],el[0].index),scales:{x:ax,y:ax},plugins:{legend:{labels:{color:css('mut')}}},...extra}})}
+const dim=(l,sel,c)=>l.map(x=>!sel||x==sel?css(c):css(c)+'44');
+function gauge(t,v,min,max,meta,low,fmt,key){const pc=x=>Math.max(0,Math.min(1,(x-min)/(max-min))),ok=low?v<=meta:v>=meta,m=pc(meta)*100,arc=(c,from,len,w,r=80,o=1)=>`<path d="M${100-r} 100A${r} ${r} 0 0 1 ${100+r} 100" pathLength="100" fill="none" stroke="var(--${c})" stroke-width="${w}" opacity="${o}" stroke-dasharray="0 ${from} ${len} 200"/>`;
+return`<div class="c gz" data-s="${key}" title="Meta ${fmt(meta)}. Clique para ordenar a tabela."><b>${t}</b><svg viewBox="0 0 200 112">${arc(low?'g':'r',0,m,4,92)}${arc(low?'r':'g',m,100-m,4,92)}${arc('mut',0,100,14,76,.15)}<g style="filter:drop-shadow(0 0 6px var(--${ok?'g':'r'}))">${arc(ok?'g':'r',0,pc(v)*100,14,76)}</g><g class="nd" style="transform:rotate(${pc(v)*180}deg)"><path d="M100 96L42 100L100 104Z" fill="var(--tx)"/></g><circle cx="100" cy="100" r="7" fill="var(--tx)"/></svg><b class="v ${ok?'dn':'up'}">${fmt(v)}</b><small>Meta ${fmt(meta)} (${ok?'atingida':'fora'})</small></div>`}
+const pct=v=>nf(v,1)+'%',brl=v=>'R$ '+nf(v,2);
+function draw(){const rs=rows(),t=ag(rs);
+for(const k of ['p','modal','hub','reg'])$(k).value=F[k];
+$('ctx').textContent=F.rota?'Rota selecionada: '+F.rota:'';
+$('kpis').innerHTML=[['Custo real/forecast',mi(t.r),`<span class="${t.v>0?'up':'dn'}">${sg(t.vp,pct)} vs. orçado</span>`],['Distância',nf(t.kr/1e6,1)+' mi km',sg((t.kr/t.ko-1)*100||0,pct)+' vs. orçado'],['Clientes atendidos',nf(t.cli),nf(t.fr)+' ativos de frota'],['Volume',nf(t.ton/1e3,1)+' mil t',nf(t.ex/1e3)+' mil expedições'],['Custo por expedição',brl(t.r/t.ex||0),'Custo/km '+brl(t.ck)]].map(k=>`<div class="c"><small>${k[0]}</small><b class="v">${k[1]}</b><small>${k[2]}</small></div>`).join('');
+hero(t);countUp();
+if(tab==0){$('gauges').innerHTML=gauge('OTIF',t.otif,85,100,95,0,pct,'otif')+gauge('Ocupação de carga',t.occ,60,100,82,0,pct,'occ')+gauge('Custo/km vs. orçado',t.ck/t.cko*100||0,92,108,100,1,pct,'vp')+gauge('Pontualidade de entrega',Math.min(99.5,t.otif+1.7),85,100,96,0,pct,'otif');
+ const met=$('met').value,acc=a=>met=='cost'?a.map((s=>v=>s+=v)(0)):a,get=k=>acc(M.map((_,m)=>ag(rs,[m])[k])),k=met=='cost'?['o','r']:met=='km'?['ko','kr']:['to','ton'];
+ chart('area','line',M,[['Orçado',k[0],'b'],['Real / Fcst',k[1],'a']].map(d=>({label:d[0],data:get(d[1]),borderColor:css(d[2]),backgroundColor:fade(d[2]),borderWidth:3,fill:true,tension:.3,pointRadius:M.map((_,i)=>F.p==i?7:2)})),(_,i)=>tg('p',String(i)));
+ const md=['Aéreo','Rodoviário','Last-mile'],g=md.map(m=>ag(rows('modal').filter(x=>x.modal==m)));
+ chart('bm','bar',md,[{label:'Orçado',data:g.map(x=>x.o),backgroundColor:dim(md,F.modal,'b')},{label:'Real / Fcst',data:g.map(x=>x.r),backgroundColor:dim(md,F.modal,'a')}],l=>tg('modal',l))}
+if(tab==1){const st=[['Orçado'],['Volume','vol'],['Tarifa/combustível','tar'],['Otimização de rotas','rot'],['Manutenção','man'],['Despesas','desp'],['Real']];let acc=t.o;
+ const data=st.map(([n,k])=>!k?[0,n=='Real'?t.r:t.o]:[acc,acc+=t[k]]);
+ chart('wf','bar',st.map(s=>s[0]),[{label:'R$',data,backgroundColor:st.map(([n,k])=>css(!k?'a':t[k]>0?'r':'g'))}],(_,i)=>{if(st[i][1]){sort=st[i][1];draw()}},{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const k=st[c.dataIndex][1];return k?sg(t[k],mi):mi(c.raw[1])}}}},scales:{x:{ticks:{color:css('mut')}},y:{min:Math.floor(Math.min(t.o,t.r)*.94),ticks:{color:css('mut'),callback:mi},grid:{color:css('ln')}}}});
+ const q=rows('rota').map(x=>({n:x.n,v:ag([x]).v})).sort((a,b)=>b.v-a.v);
+ chart('rk','bar',q.map(x=>x.n),[{label:'Desvio (R$)',data:q.map(x=>x.v),backgroundColor:q.map(x=>css(x.v>0?'r':'g')+(F.rota&&F.rota!=x.n?'44':''))}],l=>tg('rota',l),{indexAxis:'y'});
+ $('acc').innerHTML='<tr><th>Período</th><th>Orçado</th><th>Real / Fcst</th><th>Desvio</th><th>km</th><th>OTIF</th></tr>'+['YTD','YTG','FY'].map(p=>{const a=ag(rs,months(p));return`<tr><td>${p}</td><td>${mi(a.o)}</td><td>${mi(a.r)}</td><td class="${a.v>0?'up':'dn'}">${sg(a.v,mi)}</td><td>${nf(a.kr)}</td><td>${pct(a.otif)}</td></tr>`}).join('')}
+if(tab==2)sim();
+if(tab==3)gantt();
+if(tab==4){for(const[id,key,val,c]of[['bh','hub',a=>a.r,'a'],['bc','reg',a=>a.cli,'g']]){const l=[...new Set(R.map(x=>x[key]))];chart(id,'bar',l,[{label:key=='hub'?'Custo (R$)':'Clientes',data:l.map(v=>val(ag(rows(key).filter(x=>x[key]==v)))),backgroundColor:dim(l,F[key],c)}],v=>tg(key,v))}}
+const list=rows('rota').map(x=>({...x,...ag([x])})).sort((a,b)=>sort=='otif'||sort=='occ'?a[sort]-b[sort]:b[sort]-a[sort]);
+const line=(a,n,m,h)=>`<td>${n}</td><td>${m}</td><td>${h}</td><td>${mi(a.o)}</td><td>${mi(a.r)}</td><td class="${a.v>0?'up':'dn'}">${sg(a.v,mi)}</td><td><span class="chip ${a.v>0?'up':'dn'}">${sg(a.vp,pct)}</span></td><td>${nf(a.kr)}</td><td>${brl(a.ck)}</td><td>${nf(a.cli)}</td><td>${nf(a.fr)}</td><td>${pct(a.occ)}</td><td><span class="chip ${a.otif>=95?'dn':'up'}">${pct(a.otif)}</span></td>`;
+$('tab').innerHTML=`<thead><tr>${'Rota,Modal,Hub,Orçado,Real / Fcst,Desvio,Desvio %,km,R$/km,Clientes,Frota,Ocupação,OTIF'.split(',').map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map(x=>`<tr data-r="${x.n}" class="${F.rota==x.n?'sel':''}">${line(x,x.n,x.modal,x.hub)}</tr>`).join('')}</tbody><tfoot><tr>${line(t,'Total filtrado','','')}</tr></tfoot>`}
+const SL=[['dc','Clientes atendidos (%)',-20,20],['dk','km por cliente (%)',-15,15],['fu','Combustível/tarifa (%)',-20,30],['mn','Manutenção (%)',-30,30],['oc','Ocupação (p.p.)',-10,12],['ar','Redução de atrasos em rota (%)',0,60],['ah','Redução de atrasos em hub (%)',0,60]];
+function sim(){const t=ag(rows()),v={};SL.forEach(s=>{v[s[0]]=+$(s[0]).value;$(s[0]+'v').textContent=v[s[0]]});
+const occ=Math.min(99,t.occ+v.oc),km=t.kr*(1+v.dc/100)*(1+v.dk/100)*t.occ/occ||0,ck=t.ck*(1+.35*v.fu/100+.12*v.mn/100),cost=km*ck,late=100-t.otif,rt=late*.6*(1-v.ar/100),hb=late*.4*(1-v.ah/100),ot=100-rt-hb-Math.max(0,occ-Math.max(88,t.occ))*.4,cli=t.cli*(1+v.dc/100);
+const node=(n,val,info,kids='')=>`<details open><summary data-i="${info}">${n}: <b>${val}</b></summary>${kids}</details>`;
+$('tree').innerHTML=node('Custo total de transporte',mi(cost),'Distância × custo por km',node('Distância',nf(km/1e6,2)+' mi km','Clientes × km por cliente, ajustada pela ocupação',node('Clientes atendidos',nf(cli),'Base de clientes das rotas filtradas')+node('km por cliente',nf(km/cli||0),'Densidade das rotas'))+node('Custo por km',brl(ck),'Combustível/tarifa pesa 35% e manutenção 12%'))+node('OTIF global',pct(ot),'100% menos atrasos; ocupação acima de 88% penaliza',node('Ocupação',pct(occ),'Média ponderada por expedições')+node('Atrasos em rota',pct(rt),'60% dos atrasos atuais')+node('Atrasos em hub',pct(hb),'40% dos atrasos atuais'));
+$('res').innerHTML=`<small>Impacto no custo</small><b style="display:block;font-size:24px" class="${cost-t.r>1?'up':'dn'}">${sg(cost-t.r,mi)}</b><small>Impacto no OTIF: ${sg(ot-t.otif,x=>nf(x,2))} p.p.</small>`}
+const G=[['Linehaul SP–RJ','Rodoviário','GRU',20,7,'Em dia'],['Linehaul SP–CWB','Rodoviário','CWB',21,3,'Em dia'],['Linehaul SP–BSB','Rodoviário','BSB',6,14,'Atenção'],['Voo VCP–MAO','Aéreo','VCP',1,4,'Em dia'],['Voo GRU–REC','Aéreo','GRU',2,3,'Atrasado'],['Voo GRU–MIA','Aéreo','GRU',13,9,'Em dia'],['Triagem GRU','Rodoviário','GRU',0,6,'Em dia'],['Triagem REC','Rodoviário','REC',3,5,'Atenção'],['Onda 1 urbana SP','Last-mile','GRU',7,5,'Em dia'],['Onda 2 urbana SP','Last-mile','GRU',13,6,'Atenção'],['Entregas Rio','Last-mile','GIG',8,9,'Atrasado'],['Entregas Recife','Last-mile','REC',8,8,'Em dia'],['Manutenção aeronave','Aéreo','VCP',9,8,'Programada'],['Manutenção frota','Rodoviário','CWB',10,5,'Programada']];
+function gantt(){const col={'Em dia':'g','Atenção':'b','Atrasado':'r','Programada':'a'};
+$('gantt').innerHTML='<div class="gr"><small>Operação</small><div style="display:flex">'+[0,3,6,9,12,15,18,21].map(h=>`<small style="flex:1">${h}h</small>`).join('')+'</div></div>'+G.filter(g=>(!F.modal||g[1]==F.modal)&&(!F.hub||g[2]==F.hub)).map(g=>{const[n,,h,s,d,st]=g,info=`${n} (${h}): início ${s}h, duração ${d}h, ${st}`,seg=(a,l)=>`<i data-g="${h}" data-i="${info}" title="${info}" style="left:${a/24*100}%;width:${l/24*100}%;background:var(--${col[st]})">${st}</i>`;return`<div class="gr"><span>${n}</span><div class="tl">${seg(s,Math.min(d,24-s))}${s+d>24?seg(0,s+d-24):''}</div></div>`}).join('')}
+const opt=(id,l)=>$(id).innerHTML=l.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+opt('p',[['YTD','YTD (jan–nov)'],['YTG','YTG (dez)'],['FY','Ano completo (FY)'],...M.map((m,i)=>[i,m])]);
+for(const[id,n]of[['modal','Todos os modais'],['hub','Todos os hubs'],['reg','Todas as regiões']])opt(id,[['',n],...[...new Set(R.map(x=>x[id]))].map(v=>[v,v])]);
+for(const k of ['p','modal','hub','reg'])$(k).onchange=e=>{F[k]=e.target.value;F.rota='';draw()};
+const IC=['M4 18a8 8 0 1 1 16 0M12 18l4-5','M4 20V10h4v10M10 14V5h4v9M16 12V8h4v4','M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4','M4 6h9M8 12h11M6 18h8','M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8'];
+$('tabs').innerHTML=['Visão executiva','Ponte financeira','KPIs e What-If','Gantt operacional','Rotas, hubs e clientes'].map((n,i)=>`<button data-t="${i}" class="${i?'':'on'}" title="${n}"><svg viewBox="0 0 24 24"><path d="${IC[i]}"/></svg><span>${n}</span></button>`).join('');
+$('sim').innerHTML=SL.map(([id,n,a,b])=>`<label>${n}: <b id="${id}v">0</b><input type="range" id="${id}" min="${a}" max="${b}" value="0"></label>`).join('');
+$('sim').oninput=sim;$('met').onchange=draw;
+$('rst').onclick=()=>{SL.forEach(s=>$(s[0]).value=0);sim()};
+$('clr').onclick=()=>{Object.assign(F,{p:'YTD',modal:'',hub:'',reg:'',rota:''});sort='r';draw()};
+$('th').onclick=()=>{const d=document.documentElement.dataset,n=d.theme=='dark'?'light':'dark';d.theme=n;$('th').textContent=n=='dark'?'☀️ Modo Dia':'🌙 Modo Noite';draw()};
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+if(x=q('[data-t]')){tab=+x.dataset.t;document.querySelectorAll('[data-t]').forEach((b,i)=>b.classList.toggle('on',i==tab));document.querySelectorAll('.view').forEach((v,i)=>v.classList.toggle('on',i==tab));draw()}
+else if(x=q('[data-r]'))tg('rota',x.dataset.r);
+else if(x=q('[data-s]')){sort=x.dataset.s;draw();$('tab').scrollIntoView({behavior:'smooth'})}
+else if(x=q('[data-h]'))tg('hub',x.dataset.h);
+else if(x=q('[data-g]')){$('gd').textContent=x.dataset.i;tg('hub',x.dataset.g)}
+else if(x=q('summary[data-i]'))$('det').textContent=x.textContent+'. '+x.dataset.i+'.'});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fade(c){return x=>{const a=x.chart.chartArea;if(!a)return'transparent';const g=x.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,css(c)+'77');g.addColorStop(1,css(c)+'00');return g}}
+function countUp(){if(still)return;document.querySelectorAll('#kpis .v').forEach(el=>{const s=el.textContent,m=s.match(/\d[\d.]*(,\d+)?/);if(!m)return;const d=m[1]?m[1].length-1:0,v=+m[0].replace(/\./g,'').replace(',','.'),t0=performance.now(),step=now=>{const p=Math.max(0,Math.min(1,(now-t0)/800));el.textContent=s.replace(m[0],nf(v*(1-(1-p)**3),d));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function hero(t){const el=$('hero');el.hidden=tab!=0;if(tab)return;const H={GRU:[390,150],VCP:[250,95],CWB:[130,185],GIG:[540,185],BSB:[470,45],REC:[720,75]};
+el.innerHTML=`<div><small>OTIF da malha filtrada</small><b class="v">${pct(t.otif)}</b><small>Clique em um hub do mapa para filtrar o painel.</small></div><svg viewBox="0 0 800 230" role="img" aria-label="Mapa esquemático dos hubs">`+Object.entries(H).map(([n,[x,y]],i)=>{const d=`M390 150Q${(390+x)/2} ${Math.min(150,y)-65} ${x} ${y}`,on=!F.hub||F.hub==n;return`<g opacity="${on?1:.3}">${n=='GRU'?'':`<path d="${d}" fill="none" stroke="#8f9bff" stroke-width="1.5" stroke-dasharray="4 6"/>${still?'':`<circle r="4" fill="#ffd08a"><animateMotion dur="${2.5+i*.5}s" repeatCount="indefinite" path="${d}"/></circle>`}`}<g data-h="${n}"><circle cx="${x}" cy="${y}" r="16" fill="#2dd4bf" opacity=".22">${still?'':'<animate attributeName="r" values="9;22;9" dur="3s" repeatCount="indefinite"/>'}</circle><circle cx="${x}" cy="${y}" r="7" fill="#2dd4bf"/><text x="${x}" y="${y+30}" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">${n}</text></g></g>`}).join('')+'</svg>'}
+document.addEventListener('mousemove',e=>{const c=e.target.closest('.c');if(!c||c.id=='hero')return;const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')});
+Chart.defaults.font.family='Manrope';Chart.defaults.elements.bar.borderRadius=8;Chart.defaults.elements.bar.borderSkipped=false;
+Object.assign(Chart.defaults.plugins.tooltip,{padding:12,cornerRadius:12,usePointStyle:true});Chart.defaults.plugins.legend.labels.usePointStyle=true;
+draw();
+</script>
+</body>
+</html>

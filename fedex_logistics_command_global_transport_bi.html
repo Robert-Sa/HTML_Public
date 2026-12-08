@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FedEx Logistics Command · Global Transport BI</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js v4 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            fedex: {
+              purple: '#4D148C',
+              purpleLight: '#8B5CF6',
+              orange: '#FF6600',
+              orangeSoft: '#FFF3EB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #F8FAFC;
+      --bg-header: rgba(255, 255, 255, 0.78);
+      --bg-sidebar: #161026;
+      --border-subtle: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-primary: #4D148C;
+      --accent-secondary: #FF6600;
+      --table-header: #F1F5F9;
+      --table-highlight: #FEF9C3;
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --shadow-card-hover: 0 12px 28px -4px rgba(77, 20, 140, 0.14);
+    }
+
+    html.dark {
+      --bg-canvas: #0B0F19;
+      --bg-surface: #111827;
+      --bg-surface-alt: #161F33;
+      --bg-header: rgba(17, 24, 39, 0.78);
+      --bg-sidebar: #080B12;
+      --border-subtle: #1F2937;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-primary: #8B5CF6;
+      --accent-secondary: #FF6600;
+      --table-header: #1E293B;
+      --table-highlight: rgba(250, 204, 21, 0.14);
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      --shadow-card-hover: 0 12px 28px -4px rgba(139, 92, 246, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Surface & Containers (No hover elevation on tables or charts) */
+    .panel-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Exclusive Hover Elevation on KPI Cards */
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.25s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--accent-secondary);
+    }
+
+    /* Sticky Frosted Glass Header */
+    .sticky-glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Clean Executive Tables */
+    .exec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .exec-table thead th {
+      background-color: var(--table-header);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .exec-table tbody td {
+      padding: 11px 14px;
+      font-size: 0.83rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .exec-table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    .exec-table tbody tr:hover {
+      background-color: rgba(255, 102, 0, 0.06);
+    }
+    .exec-table tbody tr.row-selected {
+      background-color: var(--table-highlight) !important;
+      font-weight: 600;
+    }
+    .col-highlight {
+      background-color: var(--table-highlight);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 102, 0, 0.65);
+    }
+
+    /* Sidebar Navigation */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #CBD5E1;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #FFFFFF;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(255, 102, 0, 0.22) 0%, rgba(139, 92, 246, 0.18) 100%);
+      border-color: rgba(255, 102, 0, 0.45);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* KPI Driver Tree Nodes */
+    .tree-node {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .tree-node:hover {
+      border-color: #FF6600;
+    }
+    .tree-node.active-node {
+      border-color: #FF6600;
+      background-color: rgba(255, 102, 0, 0.08);
+    }
+    .tree-node.dimmed-node {
+      opacity: 0.42;
+    }
+
+    /* Gantt Bars */
+    .gantt-track {
+      position: relative;
+      height: 28px;
+      background-color: var(--bg-surface-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .gantt-bar {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .gantt-bar:hover {
+      filter: brightness(1.1);
+    }
+
+    /* Floating PowerBI-style Tooltip for SVG/Gantt */
+    #customTooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      background-color: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 102, 0, 0.55);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.78rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      display: none;
+      max-width: 280px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white">
+
+  <!-- Custom Floating Tooltip -->
+  <div id="customTooltip"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden" onclick="toggleMobileSidebar()"></div>
+
+  <div class="min-h-screen flex">
+    <!-- SIDEBAR -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 flex-shrink-0 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 border-r border-white/10" style="background-color: var(--bg-sidebar);">
+      <div class="p-5 overflow-y-auto">
+        <!-- Custom SVG FedEx-Inspired Logistics Command Brand -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
+              <rect width="42" height="42" rx="11" fill="#4D148C"/>
+              <path d="M9 26L18 14H26L21 20H32L22 31L25 24H15L9 26Z" fill="#FF6600"/>
+              <circle cx="31" cy="13" r="3" fill="#FFFFFF" fill-opacity="0.9"/>
+            </svg>
+            <div>
+              <div class="flex items-center tracking-tight leading-none font-extrabold text-xl">
+                <span class="text-white">Fed</span><span class="text-[#FF6600]">Ex</span>
+                <span class="ml-1.5 text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-orange-300">BI</span>
+              </div>
+              <p class="text-[11px] text-slate-400 font-medium mt-1">Global Transport Command</p>
+            </div>
+          </div>
+          <button class="lg:hidden text-slate-400 hover:text-white p-1.5" onclick="toggleMobileSidebar()">✕</button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">Módulos Analíticos</div>
+        <nav class="space-y-1.5" id="sidebarNav">
+          <div class="nav-item active" data-page="page1" onclick="switchPage('page1')">
+            <span class="w-6 h-6 rounded-md bg-white/10 flex items-center justify-center text-xs font-bold text-orange-400">01</span>
+            <span>Visão Executiva & Gauges</span>
+          </div>
+          <div class="nav-item" data-page="page2" onclick="switchPage('page2')">
+            <span class="w-6 h-6 rounded-md bg-white/10 flex items-center justify-center text-xs font-bold text-purple-300">02</span>
+            <span>Ponte Financeira & Cascata</span>
+          </div>
+          <div class="nav-item" data-page="page3" onclick="switchPage('page3')">
+            <span class="w-6 h-6 rounded-md bg-white/10 flex items-center justify-center text-xs font-bold text-emerald-400">03</span>
+            <span>Árvore de Indicadores KPI</span>
+          </div>
+          <div class="nav-item" data-page="page4" onclick="switchPage('page4')">
+            <span class="w-6 h-6 rounded-md bg-white/10 flex items-center justify-center text-xs font-bold text-sky-400">04</span>
+            <span>Cronograma & Gantt Frota</span>
+          </div>
+          <div class="nav-item" data-page="page5" onclick="switchPage('page5')">
+            <span class="w-6 h-6 rounded-md bg-white/10 flex items-center justify-center text-xs font-bold text-amber-400">05</span>
+            <span>Rotas, Clientes & Frota</span>
+          </div>
+        </nav>
+
+        <!-- Global Filters inside Sidebar -->
+        <div class="mt-6 pt-5 border-t border-white/10 space-y-4">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1">Filtros Globais da Rede</div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5 font-medium">Região / SuperHub</label>
+            <select id="globalRegionFilter" onchange="onGlobalFilterChange()" class="w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
+              <option value="ALL" class="bg-slate-900">Global Consolidado (Todas)</option>
+              <option value="NA" class="bg-slate-900">América do Norte (Memphis MEM)</option>
+              <option value="LATAM" class="bg-slate-900">América Latina & Brasil (VCP/GRU)</option>
+              <option value="EU" class="bg-slate-900">Europa (Paris CDG / Liege)</option>
+              <option value="APAC" class="bg-slate-900">Ásia-Pacífico (Guangzhou CAN)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5 font-medium">Período / Competência</label>
+            <select id="globalPeriodFilter" onchange="onGlobalFilterChange()" class="w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
+              <option value="FY" class="bg-slate-900">FY 2026 · Ano Completo (JAN–DEZ)</option>
+              <option value="YTD" class="bg-slate-900">YTD · Acumulado até OUT/2026</option>
+              <option value="JAN" class="bg-slate-900">JAN/2026</option>
+              <option value="FEV" class="bg-slate-900">FEV/2026</option>
+              <option value="MAR" class="bg-slate-900">MAR/2026</option>
+              <option value="ABR" class="bg-slate-900">ABR/2026</option>
+              <option value="MAI" class="bg-slate-900">MAI/2026</option>
+              <option value="JUN" class="bg-slate-900">JUN/2026</option>
+              <option value="JUL" class="bg-slate-900">JUL/2026</option>
+              <option value="AGO" class="bg-slate-900">AGO/2026</option>
+              <option value="SET" class="bg-slate-900">SET/2026</option>
+              <option value="OUT" class="bg-slate-900">OUT/2026 (Atual)</option>
+              <option value="NOV" class="bg-slate-900">NOV/2026 (Peak Season)</option>
+              <option value="DEZ" class="bg-slate-900">DEZ/2026 (Peak Season)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5 font-medium">Divisão / Modal</label>
+            <select id="globalModalFilter" onchange="onGlobalFilterChange()" class="w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
+              <option value="ALL" class="bg-slate-900">Todos os Modais Integrados</option>
+              <option value="Express Air" class="bg-slate-900">FedEx Express Air</option>
+              <option value="Ground Linehaul" class="bg-slate-900">FedEx Ground Linehaul</option>
+              <option value="Freight LTL" class="bg-slate-900">FedEx Freight LTL</option>
+              <option value="Last Mile" class="bg-slate-900">Last-Mile & Urban EV</option>
+            </select>
+          </div>
+
+          <button onclick="resetAllFilters()" class="w-full py-2 px-3 rounded-lg bg-orange-600/20 hover:bg-orange-600/35 border border-orange-500/40 text-orange-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <span>↺</span> Resetar Todos os Filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Metadata Footer -->
+      <div class="p-4 border-t border-white/10 text-[11px] text-slate-400 space-y-1 bg-black/25">
+        <div class="flex items-center justify-between">
+          <span>Rede Ativa:</span>
+          <span class="text-emerald-400 font-semibold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online · 700+ Aeronaves
+          </span>
+        </div>
+        <div>Competência Base: <strong class="text-slate-200">OUT/2026 (Network 2.0)</strong></div>
+        <div>Moeda: <strong class="text-slate-200">BRL (R$) · Padrão Contábil</strong></div>
+        <div>Versão: <strong class="text-slate-200">v4.8 Enterprise BI</strong></div>
+        <div>Última atualização: <strong class="text-slate-200" id="lastUpdateTimestamp">08/12/2026 16:01</strong></div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- STICKY FROSTED GLASS HEADER -->
+      <header class="sticky-glass-header px-4 sm:px-6 py-3">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-bold">
+              ☰
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-700/15 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300" id="headerPageBadge">01 · EXECUTIVE COMMAND</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Malha Aérea, Linehaul Rodoviário & Distribuição Last-Mile</span>
+              </div>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5" id="headerPageTitle">Visão Executiva & Velocímetros de Performance</h1>
+            </div>
+          </div>
+
+          <!-- Active Cross-Filter Pills + Day/Night Switcher -->
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <div id="activeFilterPills" class="flex items-center gap-1.5 flex-wrap"></div>
+
+            <!-- Theme Switcher: Modo Dia / Modo Noite -->
+            <button id="themeToggleBtn" onclick="toggleTheme()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl border font-semibold text-xs transition shadow-sm" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">
+              <span id="themeIcon" class="text-base">🌙</span>
+              <span id="themeLabel">Modo Noite</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA (with generous top spacing below sticky header) -->
+      <main class="flex-1 px-4 sm:px-6 pt-7 pb-12 max-w-[1600px] w-full mx-auto space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- PAGE 01: VISÃO EXECUTIVA & VELOCÍMETROS                   -->
+        <!-- ========================================================= -->
+        <section id="page1" class="page-section space-y-6">
+          <!-- Top Executive Summary Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="page1TopKPIs"></div>
+
+          <!-- 4 Interactive Semicircular Speedometer Gauges -->
+          <div class="panel-box p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#FF6600]"></span>
+                  Velocímetros Operacionais em Tempo Real (Gauges SLA & Eficiência)
+                </h2>
+                <p class="text-xs" style="color: var(--text-muted);">Clique em qualquer velocímetro para inspecionar a meta operacional e destacar o indicador na rede.</p>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-purple-600/10 text-purple-700 dark:text-purple-300 font-semibold">Atualização Telemetria: Live</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="gaugesContainer"></div>
+          </div>
+
+          <!-- Area Chart + Grouped Comparison Bar Chart -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Stacked Area Chart (7 cols) -->
+            <div class="panel-box p-5 xl:col-span-7 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold">Evolução Mensal por Modal (Área Empilhada)</h3>
+                  <p class="text-xs" style="color: var(--text-muted);">Clique em um mês ou modal na legenda para filtrar dinamicamente todo o painel</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+                  <button onclick="setAreaMetric('volume')" id="btnAreaVolume" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#4D148C] text-white">Volume (M Pct)</button>
+                  <button onclick="setAreaMetric('distance')" id="btnAreaDistance" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300">Distância (M km)</button>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="execAreaChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Grouped Bar Chart: Real vs Rolling Forecast (5 cols) -->
+            <div class="panel-box p-5 xl:col-span-5 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold">Custo Realizado vs. Rolling Forecast (R$ Mi)</h3>
+                  <p class="text-xs" style="color: var(--text-muted);">Comparativo por divisão · Clique na barra para filtrar o modal</p>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="execBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consolidated Hub Performance Table -->
+          <div class="panel-box p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold">Desempenho Consolidado por SuperHub & Centro de Distribuição</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Clique em uma linha da tabela para filtrar os gráficos e velocímetros acima pelo Hub selecionado</p>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400" id="hubSelectionBadge">Exibindo Todos os Hubs</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+              <table class="exec-table" id="hubTable">
+                <thead>
+                  <tr>
+                    <th>SuperHub / Unidade</th>
+                    <th>Região</th>
+                    <th>Modal Principal</th>
+                    <th class="text-right">Clientes Atendidos</th>
+                    <th class="text-right">Distância (km)</th>
+                    <th class="text-right">Volume (ton)</th>
+                    <th class="text-right">OTIF %</th>
+                    <th class="text-right col-highlight">Custo Total (R$)</th>
+                    <th class="text-right col-highlight">Custo / km</th>
+                  </tr>
+                </thead>
+                <tbody id="hubTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 02: PONTE FINANCEIRA & CASCATA (WATERFALL)           -->
+        <!-- ========================================================= -->
+        <section id="page2" class="page-section hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Waterfall Chart (7 cols) -->
+            <div class="panel-box p-5 xl:col-span-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-bold flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#8B5CF6]"></span>
+                    Ponte de Custo Logístico — Gráfico de Cascata (Waterfall · R$ Milhões)
+                  </h2>
+                  <p class="text-xs" style="color: var(--text-muted);">Decomposição entre Orçado (RF) e Custo Realizado · Clique em um bloco para destacar a conta abaixo</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-[#4D148C] inline-block"></span> Base / Total</span>
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Acréscimo</span>
+                  <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Eficiência / Saving</span>
+                </div>
+              </div>
+              <div class="relative h-80 w-full">
+                <canvas id="waterfallChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Horizontal Pareto Bar Chart (5 cols) -->
+            <div class="panel-box p-5 xl:col-span-5">
+              <div class="mb-4">
+                <h3 class="text-base font-bold">Top 8 Corredores Ofensores de Custo/km</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Desvio unitário (R$/km) acima do Rolling Forecast por rota troncal</p>
+              </div>
+              <div class="relative h-80 w-full">
+                <canvas id="paretoBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Cost Composition Table -->
+          <div class="panel-box p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold">Matriz Analítica de Composição de Custos Operacionais & SG&A</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Abertura contábil completa · Colunas de fechamento YTD, YTG e FY destacadas</p>
+              </div>
+              <button onclick="clearCostHighlight()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border hover:border-orange-500 transition" style="border-color: var(--border-subtle);">
+                Limpar Destaque de Conta
+              </button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+              <table class="exec-table" id="costTable">
+                <thead>
+                  <tr>
+                    <th>Natureza / Conta Logística</th>
+                    <th>Categoria</th>
+                    <th class="text-right">Real Mês (R$)</th>
+                    <th class="text-right">Orçado RF (R$)</th>
+                    <th class="text-right">Desvio (R$)</th>
+                    <th class="text-right">Var %</th>
+                    <th class="text-right">Custo / km</th>
+                    <th class="text-right">Custo / Entrega</th>
+                    <th class="text-right col-highlight">YTD Real (R$)</th>
+                    <th class="text-right col-highlight">YTG Forecast (R$)</th>
+                    <th class="text-right col-highlight">FY Projetado (R$)</th>
+                  </tr>
+                </thead>
+                <tbody id="costTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 03: ÁRVORE DE INDICADORES KPI (VALUE DRIVER TREE)    -->
+        <!-- ========================================================= -->
+        <section id="page3" class="page-section hidden space-y-6">
+          <!-- Interactive What-If Simulator Banner -->
+          <div class="panel-box p-5 border-l-4" style="border-left-color: #FF6600;">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulador Executivo What-If · Network 2.0</span>
+                <h2 class="text-base font-bold mt-0.5">Simulação de Sensibilidade na Árvore de Custo por Entrega</h2>
+                <p class="text-xs" style="color: var(--text-muted);">Ajuste os direcionadores operacionais abaixo e veja o recálculo em cascata em todos os nós da árvore</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-6">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Redução Empty Miles (Retorno Vazio):</span>
+                    <span class="text-orange-600 dark:text-orange-400 font-mono" id="simEmptyMilesLabel">0,0% (Base: 11,4%)</span>
+                  </div>
+                  <input type="range" id="simEmptyMiles" min="0" max="5" step="0.5" value="0" oninput="updateKPITreeSimulation()" class="w-48 accent-[#FF6600] cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Ganho Eficiência Combustível (km/L):</span>
+                    <span class="text-emerald-600 dark:text-emerald-400 font-mono" id="simFuelEffLabel">+0,0%</span>
+                  </div>
+                  <input type="range" id="simFuelEff" min="0" max="12" step="1" value="0" oninput="updateKPITreeSimulation()" class="w-48 accent-emerald-500 cursor-pointer" />
+                </div>
+                <button onclick="resetSimulation()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:border-orange-500" style="border-color: var(--border-subtle);">
+                  Resetar Simulação
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Interactive Hierarchical Tree (8 cols) -->
+            <div class="panel-box p-5 xl:col-span-8 overflow-x-auto">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold">Árvore de Decomposição de Valor (Value Driver Tree)</h3>
+                  <p class="text-xs" style="color: var(--text-muted);">Clique em qualquer nó para destacar seu caminho causal e abrir a análise detalhada ao lado</p>
+                </div>
+              </div>
+
+              <div class="min-w-[680px] space-y-5" id="kpiTreeContainer"></div>
+            </div>
+
+            <!-- Node Inspector Side Panel (4 cols) -->
+            <div class="panel-box p-5 xl:col-span-4 flex flex-col justify-between">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400" id="nodeInspectorCategory">Nó Raiz Consolidado</span>
+                <h3 class="text-lg font-extrabold mt-2" id="nodeInspectorTitle">Custo Logístico Total por Entrega</h3>
+                <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);" id="nodeInspectorDesc">
+                  Indicador síntese que consolida transporte troncal (Linehaul), distribuição urbana (Last-Mile) e operação de triagem nos SuperHubs dividida pelo volume total de entregas concluídas.
+                </p>
+
+                <div class="grid grid-cols-2 gap-3 my-4">
+                  <div class="p-3 rounded-xl border" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);">
+                    <div class="text-[11px] font-medium" style="color: var(--text-muted);">Valor Atual / Simulado</div>
+                    <div class="text-lg font-extrabold font-mono mt-0.5 text-[#FF6600]" id="nodeInspectorVal">R$ 18,45</div>
+                  </div>
+                  <div class="p-3 rounded-xl border" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);">
+                    <div class="text-[11px] font-medium" style="color: var(--text-muted);">Meta Orçamentária</div>
+                    <div class="text-lg font-extrabold font-mono mt-0.5" id="nodeInspectorTarget">R$ 18,90</div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl border text-xs space-y-1.5" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);">
+                  <div class="font-bold">Fórmula & Composição Matemática:</div>
+                  <div class="font-mono text-[11px] text-purple-600 dark:text-purple-300" id="nodeInspectorFormula">
+                    (Custo Linehaul + Custo Last-Mile + Custo Hubs) ÷ Entregas Totais
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <div class="text-xs font-bold mb-2">Tendência Mensal do Indicador Selecionado</div>
+                <div class="relative h-44 w-full">
+                  <canvas id="nodeSparkChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 04: CRONOGRAMA OPERACIONAL & GRÁFICO DE GANTT        -->
+        <!-- ========================================================= -->
+        <section id="page4" class="page-section hidden space-y-6">
+          <!-- Interactive Gantt Chart Panel -->
+          <div class="panel-box p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                  Cronograma Operacional de Linehaul, Voos Cargo & Janelas de Hub (Gantt 24h)
+                </h2>
+                <p class="text-xs" style="color: var(--text-muted);">Passe o mouse nas barras para ver telemetria e SLA ou clique para filtrar a tabela operacional</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap" id="ganttStatusFilters">
+                <button onclick="setGanttFilter('ALL')" class="gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4D148C] text-white" data-status="ALL">Todos (10)</button>
+                <button onclick="setGanttFilter('No Prazo')" class="gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border-subtle);" data-status="No Prazo">🟢 No Prazo</button>
+                <button onclick="setGanttFilter('Em Trânsito')" class="gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border-subtle);" data-status="Em Trânsito">🔵 Em Trânsito</button>
+                <button onclick="setGanttFilter('Atenção')" class="gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border-subtle);" data-status="Atenção">🟠 Atenção / Clima</button>
+                <button onclick="setGanttFilter('Concluído')" class="gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--border-subtle);" data-status="Concluído">🟣 Concluído</button>
+              </div>
+            </div>
+
+            <!-- Gantt Timeline Header + Rows -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[820px]" id="ganttChartContainer"></div>
+            </div>
+          </div>
+
+          <!-- Stacked Bar by Shift + Active Fleet Table -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="panel-box p-5 xl:col-span-4">
+              <h3 class="text-base font-bold mb-1">Capacidade Expedida por Turno</h3>
+              <p class="text-xs mb-4" style="color: var(--text-muted);">Distribuição de pacotes (Milhares) por janela operacional</p>
+              <div class="relative h-64 w-full">
+                <canvas id="shiftStackedChart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-box p-5 xl:col-span-8">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-base font-bold">Monitoramento de Missões & Frota Ativa</h3>
+                  <p class="text-xs" style="color: var(--text-muted);">Sincronizado com o filtro de status do Gráfico de Gantt</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th>ID Missão</th>
+                      <th>Corredor / Rota</th>
+                      <th>Modal</th>
+                      <th>Equipamento</th>
+                      <th class="text-right">Distância</th>
+                      <th class="text-right">Ocupação</th>
+                      <th>Janela SLA</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ganttTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 05: ANÁLISE DE ROTAS, CLIENTES & FROTA (EXPLORER)    -->
+        <!-- ========================================================= -->
+        <section id="page5" class="page-section hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Combo Area + Line Chart (7 cols) -->
+            <div class="panel-box p-5 xl:col-span-7">
+              <div class="mb-4">
+                <h2 class="text-base font-bold">Correlação: Clientes Atendidos, Distância (km) & Custo/km</h2>
+                <p class="text-xs" style="color: var(--text-muted);">Escala dupla demonstrando ganho de densidade operacional e diluição do custo unitário</p>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="comboCorrelationChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Multi-Dimension Fleet Bar Chart (5 cols) -->
+            <div class="panel-box p-5 xl:col-span-5">
+              <div class="mb-4">
+                <h3 class="text-base font-bold">Performance por Tipo de Ativo / Frota</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Custo por km (R$/km) vs. Índice de Disponibilidade (%)</p>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="fleetTypeBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Interactive Data Explorer with Search, Sort & CSV Export -->
+          <div class="panel-box p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold">Explorador Analítico de Rotas & Clientes Corporativos</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Pesquise por rota, hub, cliente ou modal, ordene colunas e exporte o recorte em CSV</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <input type="text" id="explorerSearchInput" onkeyup="renderExplorerTable()" placeholder="Buscar rota, hub, cliente..." class="px-3 py-1.5 rounded-lg border text-xs w-56 focus:outline-none focus:border-orange-500" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);" />
+                <button onclick="exportExplorerCSV()" class="px-3.5 py-1.5 rounded-lg bg-[#4D148C] hover:bg-purple-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                  <span>⬇</span> Exportar CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+              <table class="exec-table" id="explorerTable">
+                <thead>
+                  <tr>
+                    <th class="cursor-pointer hover:text-orange-500" onclick="sortExplorer('id')">Código Rota ↕</th>
+                    <th class="cursor-pointer hover:text-orange-500" onclick="sortExplorer('client')">Conta / Segmento Cliente ↕</th>
+                    <th class="cursor-pointer hover:text-orange-500" onclick="sortExplorer('hub')">Hub Origem ↕</th>
+                    <th class="cursor-pointer hover:text-orange-500" onclick="sortExplorer('modal')">Modal ↕</th>
+                    <th class="text-right cursor-pointer hover:text-orange-500" onclick="sortExplorer('clientsCount')">Entregas / Clientes ↕</th>
+                    <th class="text-right cursor-pointer hover:text-orange-500" onclick="sortExplorer('km')">Distância (km) ↕</th>
+                    <th class="text-right cursor-pointer hover:text-orange-500" onclick="sortExplorer('otif')">OTIF % ↕</th>
+                    <th class="text-right col-highlight cursor-pointer hover:text-orange-500" onclick="sortExplorer('cost')">Custo Total (R$) ↕</th>
+                    <th class="text-right col-highlight cursor-pointer hover:text-orange-500" onclick="sortExplorer('costKm')">R$/km ↕</th>
+                  </tr>
+                </thead>
+                <tbody id="explorerTableBody"></tbody>
+              </table>
+            </div>
+            <div class="flex items-center justify-between mt-3 text-xs" style="color: var(--text-muted);">
+              <span id="explorerCountLabel">Exibindo 12 registros</span>
+              <span>Ordenação interativa ativa · Clique nos cabeçalhos</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & REALISTIC FEDEX-INSPIRED DATASET
+    // =========================================================================
+    const state = {
+      theme: 'light',
+      currentPage: 'page1',
+      region: 'ALL',
+      period: 'FY',
+      modal: 'ALL',
+      selectedHub: null,
+      selectedMonthIndex: null,
+      areaMetric: 'volume',
+      highlightedCostAccount: null,
+      selectedTreeNode: 'root',
+      simEmptyMilesReduction: 0,
+      simFuelEfficiencyGain: 0,
+      ganttStatusFilter: 'ALL',
+      explorerSortKey: 'cost',
+      explorerSortAsc: false
+    };
+
+    const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+    const REGION_MULTIPLIERS = {
+      ALL: 1.0,
+      NA: 0.46,
+      EU: 0.24,
+      APAC: 0.18,
+      LATAM: 0.12
+    };
+
+    const PERIOD_MULTIPLIERS = {
+      FY: 1.0,
+      YTD: 0.81,
+      JAN: 0.076, FEV: 0.074, MAR: 0.081, ABR: 0.079, MAI: 0.082, JUN: 0.080,
+      JUL: 0.083, AGO: 0.084, SET: 0.085, OUT: 0.086, NOV: 0.094, DEZ: 0.096
+    };
+
+    // Monthly series (Millions of Packages & Millions of km)
+    const MONTHLY_DATA = {
+      volume: {
+        'Express Air':     [42.1, 40.8, 45.2, 44.0, 46.1, 45.5, 47.0, 47.8, 48.9, 50.2, 56.4, 59.8],
+        'Ground Linehaul': [118.4, 114.2, 125.0, 122.8, 127.5, 126.1, 130.4, 132.0, 134.8, 138.2, 154.0, 161.5],
+        'Freight LTL':     [19.2, 18.7, 20.5, 20.1, 21.0, 20.8, 21.4, 21.9, 22.3, 22.9, 24.8, 25.4],
+        'Last Mile':       [64.5, 62.0, 68.4, 67.1, 70.2, 69.5, 72.1, 73.5, 75.2, 77.8, 88.5, 94.2]
+      },
+      distance: {
+        'Express Air':     [38.5, 37.2, 41.0, 40.1, 41.8, 41.2, 42.5, 43.1, 44.0, 45.1, 49.8, 52.0],
+        'Ground Linehaul': [84.2, 81.5, 89.0, 87.4, 90.6, 89.8, 92.4, 93.8, 95.5, 97.9, 108.4, 113.2],
+        'Freight LTL':     [26.4, 25.6, 28.1, 27.5, 28.8, 28.4, 29.2, 29.8, 30.4, 31.1, 33.6, 34.5],
+        'Last Mile':       [31.8, 30.5, 33.6, 32.9, 34.4, 34.0, 35.2, 36.0, 36.9, 38.1, 43.2, 46.1]
+      }
+    };
+
+    // Division Real vs Rolling Forecast (R$ Millions FY Base)
+    const DIVISION_COSTS = [
+      { modal: 'Express Air',     real: 418.6, rf: 426.0 },
+      { modal: 'Ground Linehaul', real: 542.3, rf: 531.5 },
+      { modal: 'Freight LTL',     real: 214.8, rf: 219.4 },
+      { modal: 'Last Mile',       real: 289.5, rf: 282.0 }
+    ];
+
+    // SuperHubs Data
+    const HUBS_DATA = [
+      { id: 'MEM', name: 'Memphis World Hub (MEM)', region: 'NA', modal: 'Express Air', clients: 6420000, km: 54800000, tons: 412500, otif: 97.2, cost: 612400000 },
+      { id: 'CDG', name: 'Paris Roissy-CDG EuroHub', region: 'EU', modal: 'Express Air', clients: 3890000, km: 31200000, tons: 238400, otif: 96.5, cost: 348900000 },
+      { id: 'CAN', name: 'Guangzhou Baiyun APAC Hub', region: 'APAC', modal: 'Freight LTL', clients: 3150000, km: 26400000, tons: 215800, otif: 96.8, cost: 241500000 },
+      { id: 'VCP', name: 'Viracopos Campinas Hub (VCP)', region: 'LATAM', modal: 'Ground Linehaul', clients: 2480000, km: 16900000, tons: 128600, otif: 95.4, cost: 142800000 },
+      { id: 'GRU', name: 'Guarulhos International Gateway', region: 'LATAM', modal: 'Express Air', clients: 1410000, km: 8200000, tons: 64200, otif: 95.9, cost: 74600000 },
+      { id: 'SPO', name: 'São Paulo Urban EV Hub', region: 'LATAM', modal: 'Last Mile', clients: 1050000, km: 5300000, tons: 31900, otif: 96.1, cost: 45000000 }
+    ];
+
+    // Page 02: Cost Composition Rows
+    const COST_ACCOUNTS = [
+      { id: 'fuel', name: 'Combustível (Diesel S10 & Querosene QAV)', cat: 'Variável Frota', real: 42850000, rf: 40900000, km: 11900000, deliveries: 1530000, ytd: 418200000, ytg: 92400000, fy: 510600000 },
+      { id: 'third', name: 'Transportadores Terceiros & Linehaul Agregado', cat: 'Operação Terceiros', real: 34120000, rf: 35400000, km: 11900000, deliveries: 1530000, ytd: 334900000, ytg: 74100000, fy: 409000000 },
+      { id: 'own', name: 'Frota Própria (Tripulação, Motoristas & Encargos)', cat: 'Operação Própria', real: 24680000, rf: 24950000, km: 11900000, deliveries: 1530000, ytd: 241500000, ytg: 52300000, fy: 293800000 },
+      { id: 'maint', name: 'Manutenção Preventiva, Aeronaves & Pneus', cat: 'Manutenção', real: 11450000, rf: 10800000, km: 11900000, deliveries: 1530000, ytd: 109400000, ytg: 23800000, fy: 133200000 },
+      { id: 'toll', name: 'Pedágios, Taxas Aeroportuárias & Alfândega', cat: 'Infraestrutura', real: 7890000, rf: 7650000, km: 11900000, deliveries: 1530000, ytd: 76800000, ytg: 16900000, fy: 93700000 },
+      { id: 'hub', name: 'Operação de Hubs, Cross-Docking & Sorting', cat: 'Terminais', real: 9340000, rf: 9900000, km: 11900000, deliveries: 1530000, ytd: 91200000, ytg: 20400000, fy: 111600000 },
+      { id: 'sga', name: 'SG&A Logístico, Torre de Controle & TI', cat: 'Administrativo', real: 4820000, rf: 5100000, km: 11900000, deliveries: 1530000, ytd: 47100000, ytg: 10200000, fy: 57300000 }
+    ];
+
+    // Page 03: KPI Driver Tree Definitions
+    const TREE_NODES = {
+      root: {
+        id: 'root', level: 0, category: 'Nó Raiz Consolidado',
+        title: 'Custo Logístico Total por Entrega',
+        unit: 'R$/entrega', baseVal: 18.45, targetVal: 18.90,
+        formula: '(Custo Linehaul + Custo Last-Mile + Custo Hubs) ÷ Entregas Totais',
+        desc: 'Indicador síntese C-Level que consolida toda a cadeia de transporte troncal, coleta/entrega urbana e triagem automatizada.',
+        trend: [19.4, 19.2, 18.9, 18.8, 18.7, 18.6, 18.6, 18.5, 18.5, 18.45, 18.35, 18.25]
+      },
+      linehaul: {
+        id: 'linehaul', level: 1, parent: 'root', category: 'Nível 1 · Transporte Troncal (54%)',
+        title: 'Custo Linehaul por Entrega',
+        unit: 'R$/entrega', baseVal: 9.96, targetVal: 10.20,
+        formula: '(Distância Total km × Custo Médio R$/km) ÷ Entregas Totais',
+        desc: 'Representa 54% do custo logístico total, englobando transferências aéreas intercontinentais e carretas rodoviárias entre SuperHubs.',
+        trend: [10.5, 10.4, 10.3, 10.2, 10.1, 10.1, 10.0, 10.0, 9.98, 9.96, 9.90, 9.85]
+      },
+      lastmile: {
+        id: 'lastmile', level: 1, parent: 'root', category: 'Nível 1 · Distribuição Urbana (28%)',
+        title: 'Custo Last-Mile & Coleta por Entrega',
+        unit: 'R$/entrega', baseVal: 5.17, targetVal: 5.30,
+        formula: 'Custo Frota Urbana & Vans EV ÷ Clientes Atendidos com Sucesso',
+        desc: 'Operação de ponta a ponta até o cliente final, fortemente alavancada pela densidade de paradas por rota e eletrificação da frota.',
+        trend: [5.45, 5.40, 5.35, 5.30, 5.28, 5.25, 5.22, 5.20, 5.18, 5.17, 5.12, 5.08]
+      },
+      hubs: {
+        id: 'hubs', level: 1, parent: 'root', category: 'Nível 1 · Terminais & Sorting (18%)',
+        title: 'Custo de Hubs & Triagem por Pacote',
+        unit: 'R$/pacote', baseVal: 3.32, targetVal: 3.40,
+        formula: 'Despesa Operacional Hubs ÷ Volume Processado em Esteiras',
+        desc: 'Custos fixos e variáveis de classificação automatizada, alfândega e transbordo aéreo-rodoviário.',
+        trend: [3.45, 3.40, 3.38, 3.36, 3.35, 3.34, 3.34, 3.33, 3.33, 3.32, 3.30, 3.28]
+      },
+      costkm: {
+        id: 'costkm', level: 2, parent: 'linehaul', category: 'Nível 2 · Eficiência de Frota',
+        title: 'Custo Unitário por Quilômetro (R$/km)',
+        unit: 'R$/km', baseVal: 4.82, targetVal: 4.95,
+        formula: '(Preço Combustível ÷ Rendimento km/L) + Manutenção/km + Pedágio/km',
+        desc: 'Mede a eficiência direta de rodagem. Sensível ao preço do diesel/QAV e à otimização de consumo por telemetria.',
+        trend: [5.05, 5.01, 4.96, 4.92, 4.90, 4.88, 4.86, 4.85, 4.84, 4.82, 4.79, 4.76]
+      },
+      emptymiles: {
+        id: 'emptymiles', level: 2, parent: 'linehaul', category: 'Nível 2 · Aproveitamento de Malha',
+        title: 'Taxa de Retorno Vazio (Empty Miles)',
+        unit: '%', baseVal: 11.4, targetVal: 12.0,
+        formula: '(Quilômetros Rodados Vazios ÷ Quilômetros Totais) × 100',
+        desc: 'Percentual de deslocamentos sem carga remunerada. Cada 1% de redução gera economia direta de R$ 6,8M/ano.',
+        trend: [13.2, 12.9, 12.6, 12.4, 12.1, 11.9, 11.8, 11.6, 11.5, 11.4, 11.1, 10.9]
+      },
+      stops: {
+        id: 'stops', level: 2, parent: 'lastmile', category: 'Nível 2 · Densidade Urbana',
+        title: 'Média de Clientes Atendidos / Rota',
+        unit: 'paradas/dia', baseVal: 68.4, targetVal: 65.0,
+        formula: 'Total de Clientes Atendidos ÷ Total de Rotas Urbanas Ativas',
+        desc: 'Quanto maior a densidade de entregas por quilômetro urbano, menor o custo unitário de Last-Mile.',
+        trend: [62.1, 63.0, 64.2, 65.0, 65.8, 66.4, 67.0, 67.5, 68.0, 68.4, 71.2, 73.5]
+      },
+      otifnode: {
+        id: 'otifnode', level: 2, parent: 'lastmile', category: 'Nível 2 · Nível de Serviço SLA',
+        title: 'OTIF Global (On-Time In-Full)',
+        unit: '%', baseVal: 96.4, targetVal: 95.0,
+        formula: '(Entregas no Prazo e Completas ÷ Total de Pedidos Expedidos) × 100',
+        desc: 'Principal indicador de qualidade percebida pelo cliente. Evita custos extras com reentregas e penalidades contratuais.',
+        trend: [95.1, 95.4, 95.8, 96.0, 96.1, 96.2, 96.3, 96.3, 96.4, 96.4, 96.1, 96.0]
+      }
+    };
+
+    // Page 04: Gantt Missions Data
+    const GANTT_MISSIONS = [
+      { id: 'FX-104', route: 'Memphis (MEM) → Paris (CDG)', modal: 'Express Air', asset: 'Boeing 777F · N884FD', km: 7340, load: 94.2, startHour: 1, duration: 8.5, progress: 100, status: 'Concluído', sla: '08:30 UTC (OK)' },
+      { id: 'FX-209', route: 'Viracopos (VCP) → Memphis (MEM)', modal: 'Express Air', asset: 'MD-11F · N592FE', km: 7680, load: 91.8, startHour: 3, duration: 9.5, progress: 82, status: 'Em Trânsito', sla: '12:30 UTC (No Prazo)' },
+      { id: 'LH-412', route: 'São Paulo (VCP) → Curitiba / Porto Alegre', modal: 'Ground Linehaul', asset: 'Bitrem Scania R540', km: 1140, load: 89.5, startHour: 4, duration: 11, progress: 74, status: 'No Prazo', sla: '15:00 BRT' },
+      { id: 'LH-518', route: 'Guarulhos (GRU) → Belo Horizonte (CNF)', modal: 'Ground Linehaul', asset: 'Carreta Volvo FH460', km: 586, load: 92.0, startHour: 6, duration: 7.5, progress: 65, status: 'Atenção', sla: '13:30 BRT (+25m Chuva)' },
+      { id: 'FX-330', route: 'Guangzhou (CAN) → Anchorage → MEM', modal: 'Express Air', asset: 'Boeing 777F · N891FD', km: 11920, load: 96.4, startHour: 2, duration: 14, progress: 68, status: 'Em Trânsito', sla: '16:00 UTC' },
+      { id: 'FT-602', route: 'Campinas Hub → Recife / Salvador LTL', modal: 'Freight LTL', asset: 'Rodotrem Mercedes Actros', km: 2380, load: 86.4, startHour: 5, duration: 15, progress: 52, status: 'No Prazo', sla: '20:00 BRT' },
+      { id: 'LM-801', route: 'Onda 1 · Grande São Paulo & ABC', modal: 'Last Mile', asset: '142 Vans Elétricas eSprinter', km: 8450, load: 88.9, startHour: 7, duration: 10, progress: 85, status: 'No Prazo', sla: '17:00 BRT' },
+      { id: 'LM-805', route: 'Onda 2 · Rio de Janeiro & Niterói', modal: 'Last Mile', asset: '98 Utilitários Urbanos', km: 6120, load: 85.2, startHour: 8, duration: 10.5, progress: 71, status: 'Atenção', sla: '18:30 BRT (Tráfego)' },
+      { id: 'HB-901', route: 'Janela Triagem Noturna · SuperHub VCP', modal: 'Ground Linehaul', asset: 'Sorter Automático 45k pct/h', km: 0, load: 93.5, startHour: 18, duration: 5.5, progress: 20, status: 'No Prazo', sla: '23:30 BRT' },
+      { id: 'FX-715', route: 'Paris (CDG) → Viracopos (VCP)', modal: 'Express Air', asset: 'Boeing 777F · N862FD', km: 9390, load: 90.7, startHour: 11, duration: 11.5, progress: 40, status: 'Em Trânsito', sla: '22:30 UTC' }
+    ];
+
+    // Page 05: Explorer Routes & Corporate Clients Data
+    const EXPLORER_ROUTES = [
+      { id: 'RT-BR-001', client: 'TechGlobal Eletrônicos S.A.', hub: 'Viracopos (VCP)', modal: 'Express Air', clientsCount: 148200, km: 1245000, otif: 98.1, cost: 5840000, costKm: 4.69 },
+      { id: 'RT-BR-002', client: 'PharmaLife Saúde & ColdChain', hub: 'Guarulhos (GRU)', modal: 'Express Air', clientsCount: 94500, km: 890000, otif: 99.2, cost: 4717000, costKm: 5.30 },
+      { id: 'RT-BR-003', client: 'VarejoPrime E-Commerce Brasil', hub: 'São Paulo Urban', modal: 'Last Mile', clientsCount: 612400, km: 2340000, otif: 95.8, cost: 9828000, costKm: 4.20 },
+      { id: 'RT-BR-004', client: 'AutoParts Industrial Sul', hub: 'Viracopos (VCP)', modal: 'Freight LTL', clientsCount: 42800, km: 1680000, otif: 96.4, cost: 7896000, costKm: 4.70 },
+      { id: 'RT-NA-005', client: 'Apex Aerospace & Defense', hub: 'Memphis (MEM)', modal: 'Express Air', clientsCount: 185600, km: 3420000, otif: 98.7, cost: 17442000, costKm: 5.10 },
+      { id: 'RT-NA-006', client: 'MegaRetail North America', hub: 'Memphis (MEM)', modal: 'Ground Linehaul', clientsCount: 890200, km: 4850000, otif: 96.9, cost: 21825000, costKm: 4.50 },
+      { id: 'RT-EU-007', client: 'EuroLux Fashion & Watches', hub: 'Paris (CDG)', modal: 'Express Air', clientsCount: 215400, km: 1920000, otif: 97.6, cost: 9696000, costKm: 5.05 },
+      { id: 'RT-EU-008', client: 'Rheinland Automotive GmbH', hub: 'Paris (CDG)', modal: 'Freight LTL', clientsCount: 78900, km: 1540000, otif: 96.2, cost: 7238000, costKm: 4.70 },
+      { id: 'RT-AP-009', client: 'SinoSemi Semiconductors Ltd.', hub: 'Guangzhou (CAN)', modal: 'Express Air', clientsCount: 164000, km: 2780000, otif: 97.9, cost: 14178000, costKm: 5.10 },
+      { id: 'RT-AP-010', client: 'Pacific Consumer Electronics', hub: 'Guangzhou (CAN)', modal: 'Freight LTL', clientsCount: 312000, km: 2150000, otif: 95.5, cost: 9675000, costKm: 4.50 },
+      { id: 'RT-BR-011', client: 'AgroTech Insumos & Máquinas', hub: 'Viracopos (VCP)', modal: 'Ground Linehaul', clientsCount: 68400, km: 1980000, otif: 95.1, cost: 9108000, costKm: 4.60 },
+      { id: 'RT-BR-012', client: 'FinBank Cartões & Documentos', hub: 'São Paulo Urban', modal: 'Last Mile', clientsCount: 425000, km: 1120000, otif: 98.5, cost: 4928000, costKm: 4.40 }
+    ];
+
+    // Chart instances registry
+    let charts = {};
+
+    // =========================================================================
+    // 2. FORMATTING UTILITIES (BRAZILIAN STANDARD)
+    // =========================================================================
+    function fmtBR(val, decimals = 0) {
+      return Number(val).toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function fmtCurrencyBR(val, decimals = 2) {
+      return 'R$ ' + fmtBR(val, decimals);
+    }
+
+    function getFilterFactor() {
+      let factor = REGION_MULTIPLIERS[state.region] * PERIOD_MULTIPLIERS[state.period];
+      if (state.modal !== 'ALL') factor *= 0.28;
+      if (state.selectedHub) {
+        const hub = HUBS_DATA.find(h => h.id === state.selectedHub);
+        if (hub) factor = (hub.cost / 1465200000) * PERIOD_MULTIPLIERS[state.period];
+      }
+      if (state.selectedMonthIndex !== null && state.period === 'FY') {
+        const mKey = MONTHS[state.selectedMonthIndex];
+        factor *= (PERIOD_MULTIPLIERS[mKey] / (1 / 12)) * 0.085;
+      }
+      return factor;
+    }
+
+    // =========================================================================
+    // 3. THEME & NAVIGATION CONTROLS
+    // =========================================================================
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      if (state.theme === 'dark') {
+        htmlEl.classList.add('dark');
+        icon.textContent = '☀️';
+        label.textContent = 'Modo Dia';
+      } else {
+        htmlEl.classList.remove('dark');
+        icon.textContent = '🌙';
+        label.textContent = 'Modo Noite';
+      }
+      renderAll();
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('appSidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      sb.classList.toggle('-translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+
+    const PAGE_META = {
+      page1: { badge: '01 · EXECUTIVE COMMAND', title: 'Visão Executiva & Velocímetros de Performance' },
+      page2: { badge: '02 · COST BRIDGE & WATERFALL', title: 'Ponte Financeira, Cascata & Composição de Custos' },
+      page3: { badge: '03 · VALUE DRIVER TREE', title: 'Árvore Interativa de Indicadores & Simulador What-If' },
+      page4: { badge: '04 · LIVE OPERATIONS GANTT', title: 'Cronograma Operacional de Frota, Voos & SuperHubs' },
+      page5: { badge: '05 · NETWORK DATA EXPLORER', title: 'Análise Profunda de Rotas, Clientes Atendidos & Frota' }
+    };
+
+    function switchPage(pageId) {
+      state.currentPage = pageId;
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(pageId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.page === pageId);
+      });
+
+      document.getElementById('headerPageBadge').textContent = PAGE_META[pageId].badge;
+      document.getElementById('headerPageTitle').textContent = PAGE_META[pageId].title;
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('appSidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+
+      renderAll();
+    }
+
+    function onGlobalFilterChange() {
+      state.region = document.getElementById('globalRegionFilter').value;
+      state.period = document.getElementById('globalPeriodFilter').value;
+      state.modal = document.getElementById('globalModalFilter').value;
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      state.region = 'ALL';
+      state.period = 'FY';
+      state.modal = 'ALL';
+      state.selectedHub = null;
+      state.selectedMonthIndex = null;
+      state.highlightedCostAccount = null;
+      state.ganttStatusFilter = 'ALL';
+
+      document.getElementById('globalRegionFilter').value = 'ALL';
+      document.getElementById('globalPeriodFilter').value = 'FY';
+      document.getElementById('globalModalFilter').value = 'ALL';
+      renderAll();
+    }
+
+    function updateFilterPills() {
+      const container = document.getElementById('activeFilterPills');
+      const pills = [];
+      if (state.region !== 'ALL') pills.push(`Região: ${state.region}`);
+      if (state.period !== 'FY') pills.push(`Período: ${state.period}`);
+      if (state.modal !== 'ALL') pills.push(`Modal: ${state.modal}`);
+      if (state.selectedHub) pills.push(`Hub: ${state.selectedHub}`);
+      if (state.selectedMonthIndex !== null) pills.push(`Mês: ${MONTHS[state.selectedMonthIndex]}`);
+
+      container.innerHTML = pills.map(p => `
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-500/30">
+          ${p}
+        </span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. CUSTOM TOOLTIP ENGINE (POWER BI STYLE)
+    // =========================================================================
+    const tooltipEl = document.getElementById('customTooltip');
+    function showTooltip(evt, htmlContent) {
+      tooltipEl.innerHTML = htmlContent;
+      tooltipEl.style.display = 'block';
+      moveTooltip(evt);
+    }
+    function moveTooltip(evt) {
+      const x = Math.min(window.innerWidth - 295, evt.clientX + 14);
+      const y = Math.min(window.innerHeight - 130, evt.clientY + 14);
+      tooltipEl.style.left = x + 'px';
+      tooltipEl.style.top = y + 'px';
+    }
+    function hideTooltip() {
+      tooltipEl.style.display = 'none';
+    }
+
+    // =========================================================================
+    // 5. PAGE 01 RENDERERS (KPI CARDS, SVG GAUGES, AREA & BAR CHARTS, HUB TABLE)
+    // =========================================================================
+    function renderPage1() {
+      const factor = getFilterFactor();
+      const totalClients = Math.round(18400000 * factor);
+      const totalKm = Math.round(142800000 * factor);
+      const totalCost = 1465200000 * factor;
+      const costPerKm = totalKm > 0 ? totalCost / totalKm : 4.82;
+
+      // 1. Top 4 KPI Cards
+      const kpis = [
+        {
+          label: 'Clientes Atendidos & Entregas',
+          value: fmtBR(totalClients),
+          sub: 'Meta: ' + fmtBR(Math.round(totalClients * 0.96)),
+          delta: '+4,2% vs RF',
+          positive: true,
+          icon: '📦'
+        },
+        {
+          label: 'Distância Total Percorrida',
+          value: fmtBR(totalKm) + ' km',
+          sub: 'Malha Aérea + Rodoviária',
+          delta: '-1,8% km vazio',
+          positive: true,
+          icon: '🛣️'
+        },
+        {
+          label: 'Desembolso Operacional Total',
+          value: fmtCurrencyBR(totalCost / 1000000, 1) + ' Mi',
+          sub: 'Orçado RF: ' + fmtCurrencyBR((totalCost * 1.014) / 1000000, 1) + ' Mi',
+          delta: '-1,4% abaixo RF',
+          positive: true,
+          icon: '💰'
+        },
+        {
+          label: 'Custo Médio por Quilômetro',
+          value: fmtCurrencyBR(costPerKm, 2) + '/km',
+          sub: 'Benchmark Global: R$ 4,95/km',
+          delta: '-2,6% eficiência',
+          positive: true,
+          icon: '⚡'
+        }
+      ];
+
+      document.getElementById('page1TopKPIs').innerHTML = kpis.map(k => `
+        <div class="kpi-card p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold" style="color: var(--text-muted);">${k.label}</span>
+            <span class="w-8 h-8 rounded-lg bg-purple-600/10 dark:bg-purple-500/20 flex items-center justify-center text-base">${k.icon}</span>
+          </div>
+          <div class="text-2xl font-extrabold tabular-nums mt-2 tracking-tight">${k.value}</div>
+          <div class="flex items-center justify-between mt-3 pt-2.5 border-t text-xs" style="border-color: var(--border-subtle);">
+            <span style="color: var(--text-muted);">${k.sub}</span>
+            <span class="font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">${k.delta}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. Render 4 Semicircular SVG Speedometer Gauges
+      const regionBonus = state.region === 'NA' ? 0.6 : state.region === 'LATAM' ? -0.5 : 0;
+      const gauges = [
+        {
+          title: 'OTIF (On-Time In-Full)',
+          value: +(96.4 + regionBonus).toFixed(1),
+          min: 80, max: 100, target: 95.0, unit: '%',
+          color: '#10B981',
+          desc: 'Entregas no prazo e sem avarias'
+        },
+        {
+          title: 'Ocupação da Frota (Load Factor)',
+          value: +(88.7 + regionBonus * 0.8).toFixed(1),
+          min: 50, max: 100, target: 85.0, unit: '%',
+          color: '#FF6600',
+          desc: 'Aproveitamento volumétrico médio'
+        },
+        {
+          title: 'Índice Eficiência Custo/km',
+          value: +(92.5 + regionBonus).toFixed(1),
+          min: 60, max: 100, target: 90.0, unit: '%',
+          color: state.theme === 'dark' ? '#8B5CF6' : '#4D148C',
+          desc: 'Aderência ao custo-meta R$ 4,82/km'
+        },
+        {
+          title: 'Índice Descarbonização & Frota EV',
+          value: +(91.2 - regionBonus * 0.4).toFixed(1),
+          min: 50, max: 100, target: 88.0, unit: '%',
+          color: '#0EA5E9',
+          desc: 'Meta redução CO₂ Scope 1 & 2'
+        }
+      ];
+
+      const trackStroke = state.theme === 'dark' ? '#1E293B' : '#E2E8F0';
+      document.getElementById('gaugesContainer').innerHTML = gauges.map(g => {
+        const pct = Math.max(0, Math.min(1, (g.value - g.min) / (g.max - g.min)));
+        const targetPct = Math.max(0, Math.min(1, (g.target - g.min) / (g.max - g.min)));
+        const radius = 72;
+        const circumference = Math.PI * radius;
+        const dashOffset = circumference * (1 - pct);
+        const angleDeg = -90 + pct * 180;
+        const targetAngleRad = Math.PI * (1 - targetPct);
+        const tx = 100 + radius * Math.cos(targetAngleRad);
+        const ty = 95 - radius * Math.sin(targetAngleRad);
+
+        return `
+          <div class="p-4 rounded-xl border flex flex-col items-center text-center cursor-pointer transition hover:border-orange-500"
+               style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);"
+               onmousemove="showTooltip(event, '<strong>${g.title}</strong><br/>Atual: <b>${fmtBR(g.value, 1)}${g.unit}</b><br/>Meta SLA: ${fmtBR(g.target, 1)}${g.unit}<br/><span style=color:#94A3B8>${g.desc}</span>')"
+               onmouseleave="hideTooltip()">
+            <div class="text-xs font-bold mb-1">${g.title}</div>
+            <svg viewBox="0 0 200 115" class="w-48 h-28 overflow-visible">
+              <!-- Background Arc -->
+              <path d="M 28 95 A 72 72 0 0 1 172 95" fill="none" stroke="${trackStroke}" stroke-width="14" stroke-linecap="round" />
+              <!-- Active Progress Arc -->
+              <path d="M 28 95 A 72 72 0 0 1 172 95" fill="none" stroke="${g.color}" stroke-width="14" stroke-linecap="round"
+                    stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" />
+              <!-- Target Marker Dot -->
+              <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.5" fill="#FACC15" stroke="#0F172A" stroke-width="1.5" />
+              <!-- Animated Needle -->
+              <g transform="translate(100, 95) rotate(${angleDeg})">
+                <polygon points="-3,0 3,0 0,-58" fill="${g.color}" />
+                <circle cx="0" cy="0" r="6" fill="${g.color}" />
+              </g>
+              <text x="100" y="83" text-anchor="middle" fill="currentColor" font-size="18" font-weight="800" class="tabular-nums">${fmtBR(g.value, 1)}${g.unit}</text>
+              <text x="28" y="111" text-anchor="middle" fill="#64748B" font-size="9">${g.min}${g.unit}</text>
+              <text x="172" y="111" text-anchor="middle" fill="#64748B" font-size="9">${g.max}${g.unit}</text>
+            </svg>
+            <div class="text-[11px] font-medium mt-1" style="color: var(--text-muted);">
+              Meta: <strong style="color: var(--text-primary);">${fmtBR(g.target, 1)}${g.unit}</strong> · <span class="text-emerald-500 font-bold">Acima da Meta</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Render Area Chart & Grouped Bar Chart
+      renderExecAreaChart();
+      renderExecBarChart();
+
+      // 4. Render SuperHub Table
+      const filteredHubs = HUBS_DATA.filter(h => {
+        if (state.region !== 'ALL' && h.region !== state.region) return false;
+        if (state.modal !== 'ALL' && h.modal !== state.modal) return false;
+        return true;
+      });
+
+      document.getElementById('hubSelectionBadge').textContent = state.selectedHub
+        ? `Filtro Ativo: Hub ${state.selectedHub} (Clique novamente para limpar)`
+        : `Exibindo ${filteredHubs.length} SuperHubs Globais`;
+
+      const pMult = PERIOD_MULTIPLIERS[state.period];
+      document.getElementById('hubTableBody').innerHTML = filteredHubs.map(h => {
+        const c = Math.round(h.clients * pMult);
+        const k = Math.round(h.km * pMult);
+        const t = Math.round(h.tons * pMult);
+        const cost = h.cost * pMult;
+        const cKm = cost / k;
+        const isSelected = state.selectedHub === h.id;
+
+        return `
+          <tr class="cursor-pointer ${isSelected ? 'row-selected' : ''}" onclick="toggleHubSelection('${h.id}')">
+            <td class="font-bold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${isSelected ? 'bg-[#FF6600]' : 'bg-purple-600'}"></span>
+              ${h.name}
+            </td>
+            <td><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-500/10">${h.region}</span></td>
+            <td>${h.modal}</td>
+            <td class="text-right tabular-nums">${fmtBR(c)}</td>
+            <td class="text-right tabular-nums">${fmtBR(k)} km</td>
+            <td class="text-right tabular-nums">${fmtBR(t)} t</td>
+            <td class="text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400">${fmtBR(h.otif, 1)}%</td>
+            <td class="text-right tabular-nums font-bold col-highlight">${fmtCurrencyBR(cost, 0)}</td>
+            <td class="text-right tabular-nums font-semibold col-highlight">${fmtCurrencyBR(cKm, 2)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleHubSelection(hubId) {
+      state.selectedHub = state.selectedHub === hubId ? null : hubId;
+      renderAll();
+    }
+
+    function setAreaMetric(metric) {
+      state.areaMetric = metric;
+      const btnVol = document.getElementById('btnAreaVolume');
+      const btnDist = document.getElementById('btnAreaDistance');
+      if (metric === 'volume') {
+        btnVol.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#4D148C] text-white';
+        btnDist.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300';
+      } else {
+        btnDist.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#4D148C] text-white';
+        btnVol.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300';
+      }
+      renderExecAreaChart();
+    }
+
+    function getChartColors() {
+      const isDark = state.theme === 'dark';
+      return {
+        text: isDark ? '#CBD5E1' : '#475569',
+        grid: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)',
+        purple: isDark ? '#8B5CF6' : '#4D148C',
+        orange: '#FF6600',
+        emerald: '#10B981',
+        sky: '#0EA5E9'
+      };
+    }
+
+    function renderExecAreaChart() {
+      const ctx = document.getElementById('execAreaChart');
+      if (!ctx) return;
+      if (charts.execArea) charts.execArea.destroy();
+
+      const c = getChartColors();
+      const regFactor = REGION_MULTIPLIERS[state.region];
+      const source = MONTHLY_DATA[state.areaMetric];
+
+      const modalPalette = {
+        'Express Air':     { border: c.purple, bg: state.theme === 'dark' ? 'rgba(139,92,246,0.35)' : 'rgba(77,20,140,0.28)' },
+        'Ground Linehaul': { border: c.orange, bg: 'rgba(255,102,0,0.26)' },
+        'Last Mile':       { border: c.emerald, bg: 'rgba(16,185,129,0.24)' },
+        'Freight LTL':     { border: c.sky, bg: 'rgba(14,165,233,0.22)' }
+      };
+
+      const datasets = Object.keys(source)
+        .filter(m => state.modal === 'ALL' || state.modal === m)
+        .map(modal => ({
+          label: modal,
+          data: source[modal].map(v => +(v * regFactor).toFixed(2)),
+          borderColor: modalPalette[modal].border,
+          backgroundColor: modalPalette[modal].bg,
+          borderWidth: 2.2,
+          fill: true,
+          tension: 0.38,
+          pointRadius: MONTHS.map((_, idx) => state.selectedMonthIndex === idx ? 6 : 2.5),
+          pointHoverRadius: 6
+        }));
+
+      charts.execArea = new Chart(ctx, {
+        type: 'line',
+        data: { labels: MONTHS, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              state.selectedMonthIndex = state.selectedMonthIndex === idx ? null : idx;
+              renderAll();
+            }
+          },
+          plugins: {
+            legend: { labels: { color: c.text, usePointStyle: true, font: { size: 11, weight: '600' } } },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              titleColor: '#F8FAFC',
+              bodyColor: '#E2E8F0',
+              borderColor: '#FF6600',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => {
+                  const unit = state.areaMetric === 'volume' ? ' Mi pacotes' : ' Mi km';
+                  return ` ${ctx.dataset.label}: ${fmtBR(ctx.parsed.y, 2)}${unit}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: c.text, font: { weight: '600', size: 11 } }, grid: { display: false } },
+            y: { stacked: true, ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } }
+          }
+        }
+      });
+    }
+
+    function renderExecBarChart() {
+      const ctx = document.getElementById('execBarChart');
+      if (!ctx) return;
+      if (charts.execBar) charts.execBar.destroy();
+
+      const c = getChartColors();
+      const factor = REGION_MULTIPLIERS[state.region] * PERIOD_MULTIPLIERS[state.period];
+
+      charts.execBar = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: DIVISION_COSTS.map(d => d.modal),
+          datasets: [
+            {
+              label: 'Realizado (R$ Mi)',
+              data: DIVISION_COSTS.map(d => +(d.real * factor).toFixed(1)),
+              backgroundColor: DIVISION_COSTS.map(d => (state.modal === 'ALL' || state.modal === d.modal) ? c.orange : 'rgba(255,102,0,0.28)'),
+              borderRadius: 6
+            },
+            {
+              label: 'Rolling Forecast (R$ Mi)',
+              data: DIVISION_COSTS.map(d => +(d.rf * factor).toFixed(1)),
+              backgroundColor: DIVISION_COSTS.map(d => (state.modal === 'ALL' || state.modal === d.modal) ? c.purple : 'rgba(77,20,140,0.25)'),
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const clickedModal = DIVISION_COSTS[elements[0].index].modal;
+              state.modal = state.modal === clickedModal ? 'ALL' : clickedModal;
+              document.getElementById('globalModalFilter').value = state.modal;
+              renderAll();
+            }
+          },
+          plugins: {
+            legend: { labels: { color: c.text, usePointStyle: true, font: { size: 11, weight: '600' } } },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              borderColor: '#FF6600',
+              borderWidth: 1,
+              callbacks: {
+                afterBody: (items) => {
+                  const idx = items[0].dataIndex;
+                  const real = DIVISION_COSTS[idx].real * factor;
+                  const rf = DIVISION_COSTS[idx].rf * factor;
+                  const diff = real - rf;
+                  const pct = ((diff / rf) * 100).toFixed(1);
+                  return `Desvio vs RF: R$ ${fmtBR(diff, 1)} Mi (${pct > 0 ? '+' : ''}${pct}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: c.text, font: { weight: '600', size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. PAGE 02 RENDERERS (WATERFALL CHART, PARETO BAR & COST TABLE)
+    // =========================================================================
+    function renderPage2() {
+      const c = getChartColors();
+      const factor = getFilterFactor();
+
+      // Waterfall Bridge Items (R$ Millions)
+      const baseRF = +(1458.9 * factor).toFixed(1);
+      const vVolume = +(28.4 * factor).toFixed(1);
+      const vFuel = +(19.5 * factor).toFixed(1);
+      const vRoute = +(-22.8 * factor).toFixed(1);
+      const vMaint = +(6.5 * factor).toFixed(1);
+      const vHubSga = +(-25.3 * factor).toFixed(1);
+      const finalReal = +(baseRF + vVolume + vFuel + vRoute + vMaint + vHubSga).toFixed(1);
+
+      const wfLabels = ['Orçado RF', 'Efeito Volume', 'Diesel & QAV', 'Otim. Rotas', 'Manutenção', 'Hubs & SG&A', 'Realizado'];
+      const wfAccountMap = [null, 'third', 'fuel', 'third', 'maint', 'hub', null];
+
+      // Build floating [min, max] intervals
+      const s1 = baseRF;
+      const s2 = +(s1 + vVolume).toFixed(1);
+      const s3 = +(s2 + vFuel).toFixed(1);
+      const s4 = +(s3 + vRoute).toFixed(1);
+      const s5 = +(s4 + vMaint).toFixed(1);
+
+      const wfRanges = [
+        [0, baseRF],
+        [s1, s2],
+        [s2, s3],
+        [s4, s3], // negative step
+        [s4, s5],
+        [finalReal, s5], // negative step
+        [0, finalReal]
+      ];
+
+      const wfDeltas = [baseRF, vVolume, vFuel, vRoute, vMaint, vHubSga, finalReal];
+      const wfColors = [
+        c.purple,
+        '#F43F5E',
+        '#F43F5E',
+        '#10B981',
+        '#F43F5E',
+        '#10B981',
+        '#FF6600'
+      ];
+
+      const wfCtx = document.getElementById('waterfallChart');
+      if (charts.waterfall) charts.waterfall.destroy();
+
+      charts.waterfall = new Chart(wfCtx, {
+        type: 'bar',
+        data: {
+          labels: wfLabels,
+          datasets: [{
+            label: 'Ponte de Custo (R$ Mi)',
+            data: wfRanges,
+            backgroundColor: wfColors,
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              state.highlightedCostAccount = wfAccountMap[idx];
+              renderCostTable();
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              borderColor: '#FF6600',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => {
+                  const val = wfDeltas[ctx.dataIndex];
+                  const prefix = ctx.dataIndex > 0 && ctx.dataIndex < 6 && val > 0 ? '+' : '';
+                  return ` Impacto: ${prefix}R$ ${fmtBR(val, 1)} Mi`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: c.text, font: { weight: '600', size: 11 } }, grid: { display: false } },
+            y: {
+              min: Math.max(0, Math.floor(baseRF * 0.85)),
+              ticks: { color: c.text, font: { size: 11 } },
+              grid: { color: c.grid }
+            }
+          }
+        }
+      });
+
+      // Pareto Horizontal Bar Chart
+      const paretoCtx = document.getElementById('paretoBarChart');
+      if (charts.pareto) charts.pareto.destroy();
+
+      const corridors = [
+        'VCP → Manaus (Aéreo)', 'GRU → Miami (Cargo)', 'SP → Recife (LTL)',
+        'MEM → Los Angeles', 'CDG → Frankfurt', 'VCP → Curitiba',
+        'CAN → Tokyo Narita', 'BH → Vitória (Linehaul)'
+      ];
+      const deviations = [0.68, 0.54, 0.49, 0.41, 0.36, 0.29, 0.24, 0.19];
+
+      charts.pareto = new Chart(paretoCtx, {
+        type: 'bar',
+        data: {
+          labels: corridors,
+          datasets: [{
+            label: 'Desvio Custo/km acima RF (R$)',
+            data: deviations,
+            backgroundColor: deviations.map(v => v > 0.45 ? '#F43F5E' : '#FF6600'),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              callbacks: {
+                label: (ctx) => ` Desvio: +R$ ${fmtBR(ctx.parsed.x, 2)}/km acima do RF`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: c.text, font: { size: 10 } }, grid: { color: c.grid } },
+            y: { ticks: { color: c.text, font: { weight: '600', size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      renderCostTable();
+    }
+
+    function clearCostHighlight() {
+      state.highlightedCostAccount = null;
+      renderCostTable();
+    }
+
+    function renderCostTable() {
+      const factor = getFilterFactor();
+      document.getElementById('costTableBody').innerHTML = COST_ACCOUNTS.map(acc => {
+        const real = acc.real * factor;
+        const rf = acc.rf * factor;
+        const diff = real - rf;
+        const varPct = ((diff / rf) * 100);
+        const cKm = real / (acc.km * factor);
+        const cDel = real / (acc.deliveries * factor);
+        const ytd = acc.ytd * REGION_MULTIPLIERS[state.region];
+        const ytg = acc.ytg * REGION_MULTIPLIERS[state.region];
+        const fy = acc.fy * REGION_MULTIPLIERS[state.region];
+        const isHighlighted = state.highlightedCostAccount === acc.id;
+
+        return `
+          <tr class="${isHighlighted ? 'row-selected' : ''}">
+            <td class="font-bold">${acc.name}</td>
+            <td><span class="px-2 py-0.5 rounded text-[11px] bg-slate-500/10">${acc.cat}</span></td>
+            <td class="text-right tabular-nums font-semibold">${fmtCurrencyBR(real, 0)}</td>
+            <td class="text-right tabular-nums">${fmtCurrencyBR(rf, 0)}</td>
+            <td class="text-right tabular-nums font-bold ${diff > 0 ? 'text-rose-500' : 'text-emerald-500'}">
+              ${diff > 0 ? '+' : ''}${fmtCurrencyBR(diff, 0)}
+            </td>
+            <td class="text-right tabular-nums font-bold ${varPct > 0 ? 'text-rose-500' : 'text-emerald-500'}">
+              ${varPct > 0 ? '+' : ''}${fmtBR(varPct, 1)}%
+            </td>
+            <td class="text-right tabular-nums">${fmtCurrencyBR(cKm, 2)}</td>
+            <td class="text-right tabular-nums">${fmtCurrencyBR(cDel, 2)}</td>
+            <td class="text-right tabular-nums col-highlight font-medium">${fmtCurrencyBR(ytd, 0)}</td>
+            <td class="text-right tabular-nums col-highlight font-medium">${fmtCurrencyBR(ytg, 0)}</td>
+            <td class="text-right tabular-nums col-highlight font-bold">${fmtCurrencyBR(fy, 0)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. PAGE 03 RENDERERS (INTERACTIVE KPI DRIVER TREE + WHAT-IF SIMULATOR)
+    // =========================================================================
+    function updateKPITreeSimulation() {
+      state.simEmptyMilesReduction = parseFloat(document.getElementById('simEmptyMiles').value);
+      state.simFuelEfficiencyGain = parseFloat(document.getElementById('simFuelEff').value);
+
+      const newEmpty = (11.4 - state.simEmptyMilesReduction).toFixed(1);
+      document.getElementById('simEmptyMilesLabel').textContent =
+        `-${fmtBR(state.simEmptyMilesReduction, 1)}% (Novo: ${fmtBR(newEmpty, 1)}%)`;
+      document.getElementById('simFuelEffLabel').textContent =
+        `+${fmtBR(state.simFuelEfficiencyGain, 1)}%`;
+
+      renderPage3();
+    }
+
+    function resetSimulation() {
+      document.getElementById('simEmptyMiles').value = 0;
+      document.getElementById('simFuelEff').value = 0;
+      updateKPITreeSimulation();
+    }
+
+    function getSimulatedNodeValue(nodeId) {
+      const emSaving = state.simEmptyMilesReduction * 0.14;
+      const fuelSaving = state.simFuelEfficiencyGain * 0.05;
+
+      if (nodeId === 'emptymiles') return +(11.4 - state.simEmptyMilesReduction).toFixed(1);
+      if (nodeId === 'costkm') return +(4.82 - fuelSaving * 0.45 - emSaving * 0.25).toFixed(2);
+      if (nodeId === 'linehaul') return +(9.96 - emSaving - fuelSaving * 0.7).toFixed(2);
+      if (nodeId === 'lastmile') return +(5.17 - fuelSaving * 0.3).toFixed(2);
+      if (nodeId === 'root') return +(getSimulatedNodeValue('linehaul') + getSimulatedNodeValue('lastmile') + 3.32).toFixed(2);
+      return TREE_NODES[nodeId].baseVal;
+    }
+
+    function selectTreeNode(nodeId) {
+      state.selectedTreeNode = nodeId;
+      renderPage3();
+    }
+
+    function renderPage3() {
+      const activeId = state.selectedTreeNode;
+      const activeNode = TREE_NODES[activeId];
+
+      // Determine causal path highlight
+      const activePath = new Set([activeId]);
+      if (activeNode.parent) activePath.add(activeNode.parent);
+      if (TREE_NODES[activeNode.parent]?.parent) activePath.add(TREE_NODES[activeNode.parent].parent);
+      Object.values(TREE_NODES).forEach(n => {
+        if (n.parent === activeId) activePath.add(n.id);
+      });
+
+      function buildNodeCard(nodeId) {
+        const n = TREE_NODES[nodeId];
+        const val = getSimulatedNodeValue(nodeId);
+        const isSelected = activeId === nodeId;
+        const isDimmed = !activePath.has(nodeId);
+        const formattedVal = n.unit === 'R$/entrega' || n.unit === 'R$/pacote' || n.unit === 'R$/km'
+          ? fmtCurrencyBR(val, 2)
+          : `${fmtBR(val, 1)} ${n.unit}`;
+
+        return `
+          <div onclick="selectTreeNode('${nodeId}')" class="tree-node ${isSelected ? 'active-node' : ''} ${isDimmed ? 'dimmed-node' : ''}">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">${n.category}</div>
+            <div class="text-xs font-bold mt-0.5">${n.title}</div>
+            <div class="flex items-baseline justify-between mt-2">
+              <span class="text-base font-extrabold font-mono">${formattedVal}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">Meta: ${fmtBR(n.targetVal, n.unit.includes('R$') ? 2 : 1)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('kpiTreeContainer').innerHTML = `
+        <!-- Root Level -->
+        <div class="max-w-md mx-auto">
+          ${buildNodeCard('root')}
+        </div>
+        <div class="flex justify-center"><div class="h-5 w-0.5 bg-orange-500/50"></div></div>
+
+        <!-- Level 1 -->
+        <div class="grid grid-cols-3 gap-4">
+          ${buildNodeCard('linehaul')}
+          ${buildNodeCard('lastmile')}
+          ${buildNodeCard('hubs')}
+        </div>
+        <div class="grid grid-cols-3 gap-4 text-center">
+          <div class="flex justify-center"><div class="h-5 w-0.5 bg-purple-500/50"></div></div>
+          <div class="flex justify-center"><div class="h-5 w-0.5 bg-purple-500/50"></div></div>
+          <div></div>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="grid grid-cols-4 gap-3">
+          ${buildNodeCard('costkm')}
+          ${buildNodeCard('emptymiles')}
+          ${buildNodeCard('stops')}
+          ${buildNodeCard('otifnode')}
+        </div>
+      `;
+
+      // Update Side Inspector
+      const simVal = getSimulatedNodeValue(activeId);
+      const dispSim = activeNode.unit.includes('R$')
+        ? fmtCurrencyBR(simVal, 2)
+        : `${fmtBR(simVal, 1)} ${activeNode.unit}`;
+      const dispTarget = activeNode.unit.includes('R$')
+        ? fmtCurrencyBR(activeNode.targetVal, 2)
+        : `${fmtBR(activeNode.targetVal, 1)} ${activeNode.unit}`;
+
+      document.getElementById('nodeInspectorCategory').textContent = activeNode.category;
+      document.getElementById('nodeInspectorTitle').textContent = activeNode.title;
+      document.getElementById('nodeInspectorDesc').textContent = activeNode.desc;
+      document.getElementById('nodeInspectorVal').textContent = dispSim;
+      document.getElementById('nodeInspectorTarget').textContent = dispTarget;
+      document.getElementById('nodeInspectorFormula').textContent = activeNode.formula;
+
+      // Sparkline Chart
+      const sparkCtx = document.getElementById('nodeSparkChart');
+      if (charts.nodeSpark) charts.nodeSpark.destroy();
+      const c = getChartColors();
+
+      charts.nodeSpark = new Chart(sparkCtx, {
+        type: 'line',
+        data: {
+          labels: MONTHS,
+          datasets: [{
+            label: activeNode.title,
+            data: activeNode.trend,
+            borderColor: c.orange,
+            backgroundColor: 'rgba(255, 102, 0, 0.16)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: c.text, font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { color: c.text, font: { size: 10 } }, grid: { color: c.grid } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. PAGE 04 RENDERERS (GANTT CHART, SHIFT STACKED BAR & FLEET TABLE)
+    // =========================================================================
+    function setGanttFilter(status) {
+      state.ganttStatusFilter = status;
+      document.querySelectorAll('.gantt-filter-btn').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4D148C] text-white';
+        } else {
+          btn.className = 'gantt-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border';
+        }
+      });
+      renderPage4();
+    }
+
+    function renderPage4() {
+      const missions = GANTT_MISSIONS.filter(m => {
+        if (state.ganttStatusFilter !== 'ALL' && m.status !== state.ganttStatusFilter) return false;
+        if (state.modal !== 'ALL' && m.modal !== state.modal) return false;
+        return true;
+      });
+
+      const statusColors = {
+        'No Prazo': '#10B981',
+        'Em Trânsito': '#0EA5E9',
+        'Atenção': '#FF6600',
+        'Concluído': '#8B5CF6'
+      };
+
+      const hours = ['00h', '03h', '06h', '09h', '12h', '15h', '18h', '21h', '24h'];
+
+      const ganttHeader = `
+        <div class="grid grid-cols-12 items-center pb-2 mb-2 border-b text-[11px] font-bold" style="border-color: var(--border-subtle); color: var(--text-muted);">
+          <div class="col-span-4">Corredor / Operação</div>
+          <div class="col-span-8 flex justify-between px-1">
+            ${hours.map(h => `<span>${h}</span>`).join('')}
+          </div>
+        </div>
+      `;
+
+      const ganttRows = missions.map(m => {
+        const leftPct = (m.startHour / 24) * 100;
+        const widthPct = (m.duration / 24) * 100;
+        const barColor = statusColors[m.status] || '#4D148C';
+
+        return `
+          <div class="grid grid-cols-12 items-center py-1.5 gap-3">
+            <div class="col-span-4 pr-2">
+              <div class="text-xs font-bold truncate">${m.id} · ${m.route}</div>
+              <div class="text-[11px] truncate" style="color: var(--text-muted);">${m.asset} · Ocupação ${fmtBR(m.load, 1)}%</div>
+            </div>
+            <div class="col-span-8">
+              <div class="gantt-track"
+                   onmousemove="showTooltip(event, '<strong>${m.id} · ${m.route}</strong><br/>Status: <b>${m.status}</b> (${m.progress}%)<br/>Ativo: ${m.asset}<br/>SLA: ${m.sla}')"
+                   onmouseleave="hideTooltip()">
+                <div class="gantt-bar" style="left: ${leftPct}%; width: ${widthPct}%; background-color: ${barColor};">
+                  <span>${m.status} (${m.progress}%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('ganttChartContainer').innerHTML = ganttHeader + ganttRows;
+
+      // Render Table
+      document.getElementById('ganttTableBody').innerHTML = missions.map(m => {
+        const badgeColor = statusColors[m.status] || '#4D148C';
+        return `
+          <tr>
+            <td class="font-mono font-bold">${m.id}</td>
+            <td class="font-semibold">${m.route}</td>
+            <td>${m.modal}</td>
+            <td class="text-xs" style="color: var(--text-secondary);">${m.asset}</td>
+            <td class="text-right tabular-nums">${m.km > 0 ? fmtBR(m.km) + ' km' : 'Hub Fixo'}</td>
+            <td class="text-right tabular-nums font-bold">${fmtBR(m.load, 1)}%</td>
+            <td class="text-xs font-mono">${m.sla}</td>
+            <td>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background-color: ${badgeColor};">
+                ${m.status}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Shift Stacked Bar Chart
+      const shiftCtx = document.getElementById('shiftStackedChart');
+      if (charts.shiftStacked) charts.shiftStacked.destroy();
+      const c = getChartColors();
+
+      charts.shiftStacked = new Chart(shiftCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Madrugada', 'Manhã', 'Tarde', 'Corujão'],
+          datasets: [
+            { label: 'Express Air', data: [420, 310, 290, 510], backgroundColor: c.purple, borderRadius: 4 },
+            { label: 'Ground & Last-Mile', data: [380, 690, 640, 290], backgroundColor: c.orange, borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: c.text, font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: c.text, font: { size: 11 } }, grid: { display: false } },
+            y: { stacked: true, ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. PAGE 05 RENDERERS (COMBO CORRELATION, FLEET BAR & CSV EXPLORER)
+    // =========================================================================
+    function renderPage5() {
+      const c = getChartColors();
+      const factor = REGION_MULTIPLIERS[state.region];
+
+      // Combo Area + Line Chart
+      const comboCtx = document.getElementById('comboCorrelationChart');
+      if (charts.combo) charts.combo.destroy();
+
+      const clientsSeries = [1.38, 1.34, 1.47, 1.44, 1.50, 1.48, 1.54, 1.57, 1.61, 1.66, 1.88, 1.99].map(v => +(v * factor).toFixed(2));
+      const costKmSeries = [5.05, 5.02, 4.95, 4.92, 4.89, 4.88, 4.85, 4.84, 4.83, 4.82, 4.74, 4.68];
+
+      charts.combo = new Chart(comboCtx, {
+        type: 'line',
+        data: {
+          labels: MONTHS,
+          datasets: [
+            {
+              label: 'Clientes Atendidos (Milhões)',
+              data: clientsSeries,
+              borderColor: c.purple,
+              backgroundColor: state.theme === 'dark' ? 'rgba(139,92,246,0.28)' : 'rgba(77,20,140,0.22)',
+              fill: true,
+              tension: 0.35,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Custo Unitário (R$/km)',
+              data: costKmSeries,
+              borderColor: c.orange,
+              backgroundColor: c.orange,
+              borderWidth: 3,
+              fill: false,
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: c.text, font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: c.text, font: { size: 11 } }, grid: { display: false } },
+            y: { type: 'linear', position: 'left', ticks: { color: c.text }, grid: { color: c.grid } },
+            y1: { type: 'linear', position: 'right', min: 4.4, max: 5.3, ticks: { color: c.orange }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Fleet Type Multi-Dimension Bar Chart
+      const fleetCtx = document.getElementById('fleetTypeBarChart');
+      if (charts.fleetType) charts.fleetType.destroy();
+
+      charts.fleetType = new Chart(fleetCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Boeing 777F', 'Bitrem 9 Eixos', 'Carreta LTL', 'Van Elétrica EV', 'Utilitário Urbano'],
+          datasets: [
+            { label: 'Custo/km (R$)', data: [6.85, 4.62, 4.48, 3.15, 3.92], backgroundColor: c.orange, borderRadius: 5 },
+            { label: 'Disponibilidade (%)', data: [97.4, 95.8, 96.2, 98.6, 96.9], backgroundColor: c.emerald, borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: c.text, font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: c.text, font: { size: 10, weight: '600' } }, grid: { display: false } },
+            y: { ticks: { color: c.text }, grid: { color: c.grid } }
+          }
+        }
+      });
+
+      renderExplorerTable();
+    }
+
+    function sortExplorer(key) {
+      if (state.explorerSortKey === key) {
+        state.explorerSortAsc = !state.explorerSortAsc;
+      } else {
+        state.explorerSortKey = key;
+        state.explorerSortAsc = false;
+      }
+      renderExplorerTable();
+    }
+
+    function getFilteredExplorerData() {
+      const q = (document.getElementById('explorerSearchInput')?.value || '').toLowerCase().trim();
+      return EXPLORER_ROUTES
+        .filter(r => {
+          if (state.modal !== 'ALL' && r.modal !== state.modal) return false;
+          if (!q) return true;
+          return r.id.toLowerCase().includes(q) ||
+                 r.client.toLowerCase().includes(q) ||
+                 r.hub.toLowerCase().includes(q) ||
+                 r.modal.toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          const valA = a[state.explorerSortKey];
+          const valB = b[state.explorerSortKey];
+          if (typeof valA === 'string') {
+            return state.explorerSortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+          }
+          return state.explorerSortAsc ? valA - valB : valB - valA;
+        });
+    }
+
+    function renderExplorerTable() {
+      const rows = getFilteredExplorerData();
+      document.getElementById('explorerCountLabel').textContent = `Exibindo ${rows.length} de ${EXPLORER_ROUTES.length} rotas corporativas`;
+
+      document.getElementById('explorerTableBody').innerHTML = rows.map(r => `
+        <tr>
+          <td class="font-mono font-bold text-purple-600 dark:text-purple-400">${r.id}</td>
+          <td class="font-semibold">${r.client}</td>
+          <td>${r.hub}</td>
+          <td><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-500/10">${r.modal}</span></td>
+          <td class="text-right tabular-nums">${fmtBR(r.clientsCount)}</td>
+          <td class="text-right tabular-nums">${fmtBR(r.km)} km</td>
+          <td class="text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400">${fmtBR(r.otif, 1)}%</td>
+          <td class="text-right tabular-nums font-bold col-highlight">${fmtCurrencyBR(r.cost, 0)}</td>
+          <td class="text-right tabular-nums font-semibold col-highlight">${fmtCurrencyBR(r.costKm, 2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportExplorerCSV() {
+      const rows = getFilteredExplorerData();
+      const header = ['Codigo_Rota', 'Cliente', 'Hub_Origem', 'Modal', 'Clientes_Atendidos', 'Distancia_km', 'OTIF_Pct', 'Custo_Total_BRL', 'Custo_km_BRL'];
+      const csvLines = [
+        header.join(';'),
+        ...rows.map(r => [
+          r.id, `"${r.client}"`, `"${r.hub}"`, `"${r.modal}"`,
+          r.clientsCount, r.km, r.otif.toFixed(1).replace('.', ','),
+          r.cost, r.costKm.toFixed(2).replace('.', ',')
+        ].join(';'))
+      ];
+
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FedEx_Logistics_Rotas_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 10. MASTER RENDER ORCHESTRATOR
+    // =========================================================================
+    function renderAll() {
+      updateFilterPills();
+      if (state.currentPage === 'page1') renderPage1();
+      if (state.currentPage === 'page2') renderPage2();
+      if (state.currentPage === 'page3') renderPage3();
+      if (state.currentPage === 'page4') renderPage4();
+      if (state.currentPage === 'page5') renderPage5();
+    }
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>

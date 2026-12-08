@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Ações</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#10202e;--mut:#5d6b78;--line:#dbe1e7;--ac:#0b5c7a;--up:#0b8a55;--dn:#c9353f;--warn:#9a6700;--soft:#f5f7f9}
+@media(prefers-color-scheme:dark){:root{--bg:#0d141b;--card:#15202b;--ink:#e6edf3;--mut:#8a9aa8;--line:#243342;--ac:#5bb6d6;--up:#3ddc97;--dn:#ff7b84;--warn:#e3b341;--soft:#1a2733}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+header a{color:var(--ac)}
+.st{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.ok{background:var(--up)}.dot.err{background:var(--dn)}.dot.sim{background:var(--warn)}.dot.load{background:var(--ac);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.3}}
+.st b{display:block;font-size:14px}.st small{color:var(--mut);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input{width:120px;text-transform:uppercase}
+.sp{flex:1}
+.prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--ac);transition:width 1s linear}
+.msg{display:none;border:1px solid var(--warn);border-left-width:4px;background:var(--card);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.msg.on{display:block}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:600}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.cfg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.cfg input{width:100%;text-transform:none}
+.cfg .full{grid-column:1/-1}
+.cfg p{margin:0;font-size:12px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--mut);border-radius:10px;padding:14px 16px;cursor:pointer;text-align:left;display:block;width:100%}
+.card.up{border-left-color:var(--up)}.card.dn{border-left-color:var(--dn)}.card.sel{box-shadow:0 0 0 2px var(--ac)}
+.card h3{margin:0;font-size:17px}.card .nm{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}
+.card .px{font-size:30px;font-weight:700;margin:8px 0 2px;letter-spacing:-.02em}
+.up .v,.up.v{color:var(--up)}.dn .v,.dn.v{color:var(--dn)}
+.card .v{font-weight:600}
+.card .rm{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--mut);padding:2px 8px;font-size:18px;line-height:1}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;background:var(--soft);color:var(--warn);border:1px solid var(--warn)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+svg{width:100%;height:auto;display:block}
+.ax{fill:var(--mut);font-size:11px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:13px}
+tr:last-child td{border-bottom:0}
+footer{color:var(--mut);font-size:12px}
+@media(prefers-reduced-motion:reduce){.dot.load{animation:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Painel de Ações</h1>
+    <p>Cotações da B3 com atualização automática. <a href="https://www.google.com/finance/portfolio/6f53afc5-9e0f-4e15-816e-774174f0d9fa" target="_blank" rel="noopener">Abrir carteira no Google Finance</a></p>
+  </div>
+  <div class="st" role="status" aria-live="polite">
+    <span class="dot" id="dot"></span>
+    <div><b id="stT">Iniciando…</b><small id="stS">Última atualização: –</small></div>
+  </div>
+</header>
+
+<div class="bar">
+  <button class="pri" id="bNow">Atualizar agora</button>
+  <button id="bPause">Pausar</button>
+  <label>Intervalo
+    <select id="selInt"><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="120">120 s</option></select>
+  </label>
+  <span class="sp"></span>
+  <input id="inTk" placeholder="Ex.: ITUB4" maxlength="10" aria-label="Novo ticker">
+  <button id="bAdd">Adicionar ativo</button>
+</div>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+<div class="msg" id="msg"></div>
+
+<details id="dCfg">
+  <summary>Fonte de dados</summary>
+  <div class="cfg">
+    <label>Fonte
+      <select id="cSrc">
+        <option value="brapi">brapi.dev (API aberta da B3)</option>
+        <option value="sheet">Google Planilhas publicada (CSV)</option>
+        <option value="json">Endpoint JSON próprio</option>
+        <option value="demo">Demonstração (dados simulados)</option>
+      </select>
+    </label>
+    <label>Token da brapi (opcional)<input id="cTok" placeholder="Cole seu token gratuito"></label>
+    <label class="full">URL da planilha (CSV) ou do endpoint JSON<input id="cUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"></label>
+    <p class="full">Planilha: colunas ticker, preço e fechamento anterior (cabeçalhos livres). Ex.: =GOOGLEFINANCE("BVMF:"&A2;"price") e =GOOGLEFINANCE("BVMF:"&A2;"closeyest"). JSON: lista com ticker, price, previousClose.</p>
+    <div class="full"><button class="pri" id="cSave">Salvar e atualizar</button></div>
+  </div>
+</details>
+
+<section class="cards" id="cards" aria-label="Cotações"></section>
+
+<section class="panel">
+  <h2 id="chT">Evolução</h2>
+  <div class="tabs" id="tabs"></div>
+  <div id="chart"></div>
+</section>
+
+<section class="panel">
+  <h2>Comparativo</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Ativo</th><th>Preço</th><th>Variação (R$)</th><th>Variação (%)</th><th>Abertura</th><th>Mínima</th><th>Máxima</th><th>Volume</th><th>Atualizado</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</section>
+<footer>Valores informativos, sem garantia de precisão ou de tempo real. Fontes gratuitas podem ter atraso de alguns minutos.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const INT=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+const sg=(v,f)=>(v>0.00001?'+':v<-0.00001?'−':'')+f(Math.abs(v));
+const brl=v=>v==null?'–':BRL.format(v);
+const brlS=v=>sg(v,x=>BRL.format(x));
+const pct=v=>sg(v,x=>x.toFixed(2).replace('.',',')+'%');
+const hm=t=>new Date(t).toLocaleTimeString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const DEF={tickers:['VGHF11','MXRF11','PETR4'],interval:30,source:'brapi',token:'',url:''};
+let cfg=Object.assign({},DEF);
+try{const s=localStorage.getItem('painel-acoes');if(s)cfg=Object.assign(cfg,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem('painel-acoes',JSON.stringify(cfg))}catch(e){}};
+
+let data={},hist={},histLoaded={},sel=cfg.tickers[0],paused=false,left=cfg.interval,busy=false,status={k:'load',t:'Iniciando…',m:''},lastOk=null;
+const SEED={PETR4:[38.5,38.2],MXRF11:[9.55,9.54],VGHF11:[8.9,8.9]};
+
+/* ---------- Fontes ---------- */
+const tm=x=>typeof x==='number'?(x<1e12?x*1000:x):(Date.parse(x)||Date.now());
+async function jget(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r}
+const bq=(t,extra)=>`https://brapi.dev/api/quote/${encodeURIComponent(t)}?${extra||''}${cfg.token?'&token='+encodeURIComponent(cfg.token):''}`;
+
+async function fBrapi(){
+  const res=await Promise.allSettled(cfg.tickers.map(async t=>{
+    const j=await (await jget(bq(t,'fundamental=false'))).json();
+    const x=(j.results||[])[0];if(!x)throw new Error('sem dados');
+    return {t:x.symbol||t,name:x.shortName,price:x.regularMarketPrice,prev:x.regularMarketPreviousClose,open:x.regularMarketOpen,high:x.regularMarketDayHigh,low:x.regularMarketDayLow,vol:x.regularMarketVolume,time:tm(x.regularMarketTime)};
+  }));
+  const ok=res.filter(r=>r.status==='fulfilled').map(r=>r.value);
+  const bad=cfg.tickers.filter((t,i)=>res[i].status==='rejected');
+  if(!ok.length)throw new Error(res[0].reason&&res[0].reason.message||'sem resposta');
+  return {rows:ok,warn:bad.length?'Sem dados para: '+bad.join(', ')+'. Alguns ativos exigem token gratuito da brapi.':''};
+}
+async function histBrapi(t){
+  if(histLoaded[t])return;histLoaded[t]=1;
+  try{
+    const j=await (await jget(bq(t,'range=1d&interval=5m'))).json();
+    const h=(j.results[0].historicalDataPrice||[]).filter(p=>p.close!=null).map(p=>({x:tm(p.date),y:p.close}));
+    if(h.length>1)hist[t]=h.concat((hist[t]||[]).filter(p=>p.x>h[h.length-1].x));
+  }catch(e){}
+}
+const num=s=>{s=String(s==null?'':s).replace(/[R$\s%]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n};
+function csv(line){const o=[];line.replace(/(?:^|[,;])\s*("([^"]*)"|[^,;]*)/g,(m,a,q)=>{o.push(q!==undefined?q:a);return ''});return o}
+async function fSheet(){
+  if(!cfg.url)throw new Error('Informe a URL do CSV em "Fonte de dados"');
+  const L=(await (await jget(cfg.url)).text()).trim().split(/\r?\n/).map(csv);
+  const H=L[0].map(h=>h.toLowerCase());
+  const ix=(re,d)=>{const i=H.findIndex(h=>re.test(h));return i<0?d:i};
+  const c={t:ix(/ticker|ativo|c[oó]digo|symbol/,0),p:ix(/pre[cç]o|price|cota|[uú]ltimo|last/,1),pv:ix(/anterior|prev|fechamento|close/,2),o:ix(/abertura|open/,-1),h:ix(/m[aá]x|high/,-1),l:ix(/m[ií]n|low/,-1),v:ix(/volume|vol/,-1)};
+  const g=(r,i)=>i<0?null:num(r[i]);
+  const rows=L.slice(1).filter(r=>r[c.t]).map(r=>({t:r[c.t].trim().toUpperCase().replace(/^BVMF:/,''),price:g(r,c.p),prev:g(r,c.pv),open:g(r,c.o),high:g(r,c.h),low:g(r,c.l),vol:g(r,c.v),time:Date.now()})).filter(r=>r.price!=null);
+  if(!rows.length)throw new Error('CSV sem linhas válidas');
+  return {rows,warn:''};
+}
+async function fJson(){
+  if(!cfg.url)throw new Error('Informe a URL do endpoint em "Fonte de dados"');
+  const j=await (await jget(cfg.url)).json();
+  const a=Array.isArray(j)?j:(j.results||j.quotes||[]);
+  const rows=a.map(x=>({t:String(x.ticker||x.symbol).toUpperCase(),name:x.name,price:+(x.price??x.regularMarketPrice),prev:+(x.previousClose??x.prev??x.regularMarketPreviousClose),open:x.open,high:x.high,low:x.low,vol:x.volume,time:x.time?tm(x.time):Date.now()})).filter(r=>r.t&&!isNaN(r.price));
+  if(!rows.length)throw new Error('JSON sem cotações reconhecidas');
+  return {rows,warn:''};
+}
+function fDemo(){
+  const rows=cfg.tickers.map(t=>{
+    const d=data[t];let seed=SEED[t]||[10+Math.random()*30,0];
+    let p=d&&d.sim?d.price:seed[0],pv=d&&d.sim?d.prev:(seed[1]||seed[0]);
+    p=Math.max(0.5,p*(1+(Math.random()-.5)*0.004));
+    return {t,price:+p.toFixed(2),prev:pv,open:d&&d.sim?d.open:seed[0],high:Math.max(p,d&&d.high||p),low:Math.min(p,d&&d.low||p),vol:Math.round((d&&d.vol||0)+Math.random()*9000),time:Date.now(),sim:true};
+  });
+  return {rows,warn:'Modo de demonstração: os valores são simulados e não representam o mercado.'};
+}
+const SRC={brapi:fBrapi,sheet:fSheet,json:fJson,demo:async()=>fDemo()};
+const SRCN={brapi:'brapi.dev',sheet:'Google Planilhas',json:'Endpoint JSON',demo:'Demonstração'};
+
+/* ---------- Atualização ---------- */
+function apply(rows,sim){
+  const now=Date.now();
+  rows.forEach(r=>{
+    if(!cfg.tickers.includes(r.t))return;
+    r.sim=!!(sim||r.sim);r.ts=now;
+    if(r.prev==null||isNaN(r.prev))r.prev=r.price;
+    data[r.t]=Object.assign(data[r.t]||{},r);
+    (hist[r.t]=hist[r.t]||[]).push({x:now,y:r.price});
+    if(hist[r.t].length>400)hist[r.t].shift();
+  });
+}
+async function refresh(){
+  if(busy)return;busy=true;setSt('load','Atualizando…','');
+  try{
+    const {rows,warn}=await SRC[cfg.source]();
+    apply(rows,cfg.source==='demo');
+    lastOk=Date.now();
+    setSt(cfg.source==='demo'?'sim':'ok',cfg.source==='demo'?'Dados simulados':'Conectado: '+SRCN[cfg.source],warn);
+    if(cfg.source==='brapi')cfg.tickers.forEach(histBrapi);
+  }catch(e){
+    const miss=cfg.tickers.filter(t=>!data[t]);
+    if(miss.length){apply(fDemo().rows.filter(r=>miss.includes(r.t)),true)}
+    const cors=/Failed to fetch|NetworkError|Load failed/i.test(e.message);
+    setSt('err','Sem conexão com '+SRCN[cfg.source],
+      (cors?'O navegador bloqueou a requisição (CORS, rede ou arquivo aberto sem internet). ':'Erro: '+e.message+'. ')+
+      (miss.length?'Ativos sem cotação real aparecem como simulados. ':'Exibindo as últimas cotações recebidas. ')+
+      'Veja "Fonte de dados" para trocar de fonte. Nova tentativa automática no próximo ciclo.');
+  }
+  busy=false;left=cfg.interval;render();
+}
+function setSt(k,t,m){status={k,t,m};paintSt()}
+function paintSt(){
+  $('#dot').className='dot '+status.k;$('#stT').textContent=status.t;
+  $('#stS').textContent='Última atualização: '+(lastOk?hm(lastOk):'–');
+  const m=$('#msg');m.textContent=status.m;m.classList.toggle('on',!!status.m);
+}
+
+/* ---------- Renderização ---------- */
+function calc(d){const ch=d.price-d.prev;return {ch,pc:d.prev?ch/d.prev*100:0,cl:ch>0.00001?'up':ch<-0.00001?'dn':''}}
+function render(){
+  paintSt();
+  if(!cfg.tickers.includes(sel))sel=cfg.tickers[0];
+  $('#cards').innerHTML=cfg.tickers.map(t=>{
+    const d=data[t];
+    if(!d)return `<div class="card"><h3>${esc(t)}</h3><div class="px">–</div><span class="nm">Aguardando dados</span><button class="rm" data-rm="${esc(t)}" title="Remover ${esc(t)}">×</button></div>`;
+    const c=calc(d);
+    return `<div class="card ${c.cl} ${t===sel?'sel':''}" data-sel="${esc(t)}" tabindex="0" role="button" aria-label="Ver gráfico de ${esc(t)}">
+      <h3>${esc(t)}${d.sim?'<span class="tag">simulado</span>':''}</h3><span class="nm">${esc(d.name||'Cotação em R$')}</span>
+      <div class="px">${brl(d.price)}</div>
+      <div class="v">${brlS(c.ch)} (${pct(c.pc)})</div>
+      <button class="rm" data-rm="${esc(t)}" title="Remover ${esc(t)}" aria-label="Remover ${esc(t)}">×</button></div>`;
+  }).join('')||'<p>Nenhum ativo. Adicione um ticker acima.</p>';
+  $('#tabs').innerHTML=cfg.tickers.map(t=>`<button class="${t===sel?'on':''}" data-sel="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#tb').innerHTML=cfg.tickers.map(t=>{
+    const d=data[t];if(!d)return `<tr><td>${esc(t)}</td><td colspan="8">Aguardando dados</td></tr>`;
+    const c=calc(d);
+    return `<tr><td><b>${esc(t)}</b>${d.sim?'<span class="tag">simulado</span>':''}</td><td>${brl(d.price)}</td><td class="v ${c.cl}">${brlS(c.ch)}</td><td class="v ${c.cl}">${pct(c.pc)}</td><td>${brl(d.open)}</td><td>${brl(d.low)}</td><td>${brl(d.high)}</td><td>${d.vol!=null?INT.format(d.vol):'–'}</td><td>${hm(d.ts)}</td></tr>`;
+  }).join('');
+  chart();
+}
+function chart(){
+  const t=sel,d=data[t],h=hist[t]||[];
+  $('#chT').textContent='Evolução de '+(t||'–')+(h.length?' ('+hm(h[0].x)+' a '+hm(h[h.length-1].x)+')':'');
+  if(h.length<2){$('#chart').innerHTML='<p style="color:var(--mut)">Coletando leituras. O gráfico aparece após a segunda atualização.</p>';return}
+  const W=900,H=280,L=64,R=16,T=12,B=26;
+  let lo=Math.min(...h.map(p=>p.y)),hi=Math.max(...h.map(p=>p.y));
+  if(d&&d.prev){lo=Math.min(lo,d.prev);hi=Math.max(hi,d.prev)}
+  if(hi===lo){hi+=.01;lo-=.01}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+  const x0=h[0].x,x1=h[h.length-1].x||x0+1;
+  const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const up=!d||d.price>=d.prev,col=up?'var(--up)':'var(--dn)';
+  const pts=h.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ');
+  let g='';
+  for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text class="ax" x="${L-8}" y="${y+4}" text-anchor="end">${brl(v)}</text>`}
+  if(d&&d.prev)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(d.prev)}" y2="${Y(d.prev)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text class="ax" x="${W-R}" y="${Y(d.prev)-4}" text-anchor="end">Fechamento anterior</text>`;
+  const last=h[h.length-1];
+  $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de ${esc(t)}">${g}
+    <polygon points="${X(x0)},${H-B} ${pts} ${X(x1)},${H-B}" fill="${col}" opacity=".1"/>
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="${X(last.x)}" cy="${Y(last.y)}" r="4" fill="${col}"/>
+    <text class="ax" x="${L}" y="${H-6}">${hm(x0)}</text><text class="ax" x="${W-R}" y="${H-6}" text-anchor="end">${hm(x1)}</text></svg>`;
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){const t=rm.dataset.rm;cfg.tickers=cfg.tickers.filter(x=>x!==t);delete data[t];delete hist[t];save();render();e.stopPropagation();return}
+  const s=e.target.closest('[data-sel]');if(s){sel=s.dataset.sel;render()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.sel&&e.target.tagName==='DIV'){e.preventDefault();sel=e.target.dataset.sel;render()}});
+function addTk(){
+  const t=$('#inTk').value.trim().toUpperCase().replace(/^BVMF:/,'');
+  if(!/^[A-Z0-9.]{3,10}$/.test(t)){setSt(status.k,status.t,'Ticker inválido. Use o código da B3, como ITUB4 ou HGLG11.');return}
+  if(!cfg.tickers.includes(t)){cfg.tickers.push(t);save()}
+  sel=t;$('#inTk').value='';render();refresh();
+}
+$('#bAdd').onclick=addTk;
+$('#inTk').addEventListener('keydown',e=>{if(e.key==='Enter')addTk()});
+$('#bNow').onclick=refresh;
+$('#bPause').onclick=()=>{paused=!paused;$('#bPause').textContent=paused?'Retomar':'Pausar';if(paused)setSt('load','Atualização pausada','');else refresh()}
+$('#selInt').onchange=e=>{cfg.interval=+e.target.value;left=cfg.interval;save()};
+$('#cSave').onclick=()=>{cfg.source=$('#cSrc').value;cfg.token=$('#cTok').value.trim();cfg.url=$('#cUrl').value.trim();save();histLoaded={};refresh()};
+
+/* ---------- Ciclo automático ---------- */
+setInterval(()=>{
+  if(paused||busy)return;
+  left--;$('#prog').style.width=(100-left/cfg.interval*100)+'%';
+  if(left<=0)refresh();
+},1000);
+
+$('#selInt').value=cfg.interval;$('#cSrc').value=cfg.source;$('#cTok').value=cfg.token;$('#cUrl').value=cfg.url;
+render();refresh();
+</script>
+</body>
+</html>

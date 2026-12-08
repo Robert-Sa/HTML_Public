@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copas do Mundo FIFA · 1930–2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0B2E;--bg:#F1F3FF;--card:#fff;--blue:#1F3BFF;--red:#F0244A;--green:#00B86B;--yellow:#FFD000;--violet:#7A3CFF;--mut:#5B5E85;
+--d:Anton,Impact,'Arial Narrow',sans-serif;--b:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--b)}
+header{background:var(--blue);color:#fff;padding:14px 20px 0;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--yellow)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font:400 28px/1 var(--d);letter-spacing:.5px}
+.top small{opacity:.85;display:block;font:600 12px var(--b)}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav button{font:800 14px var(--b);border:0;background:rgba(255,255,255,.14);color:#fff;padding:10px 16px;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.v{display:none}.v.on{display:block}
+h2{font:400 26px/1.1 var(--d);margin:26px 0 10px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:2px solid var(--ink);padding:16px;border-radius:6px}
+.hero{background:var(--ink);color:#fff;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;border-color:var(--ink)}
+.hero .big{font:400 clamp(90px,18vw,170px)/.85 var(--d);color:var(--yellow)}
+.hero h3{font:400 30px/1 var(--d)}
+.hero p{opacity:.88;margin-top:6px}
+.kpi b{display:block;font:400 42px/1 var(--d)}
+.kpi:nth-child(1){background:var(--red);color:#fff}.kpi:nth-child(2){background:var(--green);color:#fff}
+.kpi:nth-child(3){background:var(--yellow)}.kpi:nth-child(4){background:var(--violet);color:#fff}
+.fl{height:18px;width:25px;object-fit:cover;border-radius:2px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.fb{display:inline-block;min-width:25px;height:18px;line-height:18px;text-align:center;font:800 9px var(--b);background:var(--ink);color:#fff;border-radius:2px;vertical-align:-3px;padding:0 2px}
+.bars .r{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;padding:6px;cursor:pointer;border-radius:4px;border:2px solid transparent;width:100%;background:none;text-align:left;font:inherit;color:inherit}
+.bars .r:hover,.bars .r.on{border-color:var(--ink);background:#EDEEFF}
+.bar{height:26px;background:var(--blue);color:#fff;font:800 12px/26px var(--b);padding-left:8px;white-space:nowrap;overflow:hidden;min-width:28px}
+.bars small{color:var(--mut);display:block;font-size:11px;margin-top:2px}
+.chart{position:relative;height:320px}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--yellow);border:2px solid var(--ink);padding:4px 10px;font-weight:800;border-radius:20px;margin:0 8px 8px 0;font-size:13px}
+.chip button,.tools button{font:800 13px var(--b);border:2px solid var(--ink);background:#fff;padding:4px 10px;border-radius:20px;cursor:pointer}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools .act{background:var(--ink);color:#fff}
+input,select{font:600 14px var(--b);padding:8px 10px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+.tw{overflow-x:auto;border:2px solid var(--ink);border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{background:var(--ink);color:#fff;text-align:left;padding:10px;font:600 12px var(--b)}
+td{padding:9px 10px;border-top:1px solid #DADDF5;vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:#EDEEFF}
+td.y{font:400 22px var(--d)}td.sc{font:400 22px var(--d);white-space:nowrap}td.sc small{display:block;font:600 11px var(--b);color:var(--red)}
+td.ch{font-weight:800}
+.years{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.years button{font:400 18px var(--d);border:2px solid var(--ink);background:#fff;padding:6px 12px;cursor:pointer;border-radius:6px;flex:none}
+.years button.on{background:var(--blue);color:#fff}
+.final{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;text-align:center;background:var(--blue);color:#fff;border-color:var(--ink)}
+.final .t{font:400 26px/1.1 var(--d)}.final .t .fl{height:38px;width:53px;display:block;margin:0 auto 8px}
+.final .t .fb{height:38px;line-height:38px;min-width:53px;display:block;margin:0 auto 8px}
+.final .s{font:400 clamp(44px,9vw,76px)/1 var(--d);color:var(--yellow)}
+.final small{grid-column:1/-1;opacity:.9}
+.pc{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center}
+.pc.hl{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.pc svg{width:62px;height:62px;border-radius:50%;background:#E4E6FA}
+.pc h4{font:400 20px/1.1 var(--d)}.pc .n{font:400 34px/1 var(--d);color:var(--blue)}
+.pc small{color:var(--mut)}
+.rec li{margin:0 0 8px 18px}
+.note{color:var(--mut);font-size:12px;margin-top:26px}
+.empty{padding:18px;border:2px dashed var(--mut);border-radius:6px;color:var(--mut)}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.bars .r{grid-template-columns:96px 1fr}.final{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.v.on{animation:in .25s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="Emblema estilizado Copa 2026"><rect width="52" height="52" rx="8" fill="#fff"/><rect x="4" y="4" width="14" height="6" fill="#F0244A"/><rect x="19" y="4" width="14" height="6" fill="#00B86B"/><rect x="34" y="4" width="14" height="6" fill="#1F3BFF"/><text x="26" y="42" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="#0A0B2E">26</text></svg>
+  <h1>COPAS DO MUNDO FIFA<small>1930–2026 · EUA, Canadá e México · emblema estilizado, não oficial</small></h1>
+ </div>
+ <nav id="nav">
+  <button data-v="ge" class="on">Visão Geral &amp; Recordes</button><button data-v="fi">Todas as Finais</button><button data-v="ed">Edição por Edição</button><button data-v="le">Lendas &amp; Artilharia</button>
+ </nav>
+</header>
+<main>
+<section class="v on" id="ge">
+ <div class="card hero" style="margin-top:6px">
+  <div class="big">22</div>
+  <div><h3>Kylian Mbappé · maior artilheiro da história das Copas</h3>
+  <p>Fez 10 gols em 2026 (Chuteira de Ouro) e passou Messi (21) e Klose (16), recordista de 2014 até esta Copa. Camisa 10 da França, atacante, três Copas (2018, 2022, 2026).</p></div>
+ </div>
+ <div class="grid g4" id="kpis" style="margin-top:14px"></div>
+ <div class="grid g2">
+  <div><h2>Títulos por seleção</h2><div class="card bars" id="titles"></div></div>
+  <div><h2>Recordes</h2><div class="card"><ul class="rec">
+   <li><b>Mais gols numa edição:</b> 308 em 2026, em 104 jogos (média de 2,96).</li>
+   <li><b>Maior média:</b> 5,38 gols por jogo na Suíça, em 1954.</li>
+   <li><b>Mais gols de um jogador numa Copa:</b> Just Fontaine, 13, em 1958.</li>
+   <li><b>Hat-trick em final:</b> Geoff Hurst (1966) e Mbappé (2022).</li>
+   <li><b>Três finais disputadas:</b> Cafu e Messi (2014, 2022, 2026).</li>
+   <li><b>Espanha 2026:</b> campeã com apenas 1 gol sofrido.</li>
+  </ul></div></div>
+ </div>
+ <h2>Gols e média por edição</h2>
+ <div class="card"><div class="chart"><canvas id="c1" role="img" aria-label="Gols e média de gols por edição"></canvas></div><p class="note" style="margin-top:8px">Clique numa barra para abrir a edição.</p></div>
+</section>
+
+<section class="v" id="fi">
+ <h2 style="margin-top:6px">Todas as finais</h2>
+ <div class="tools"><input id="q" type="search" placeholder="Buscar seleção, sede ou ano" aria-label="Buscar"><span id="chips"></span></div>
+ <div class="tw"><table><thead><tr><th>Ano</th><th>Sede</th><th>Campeão</th><th>Placar</th><th>Vice</th><th>Data</th><th>Estádio e cidade</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="note">1950 não teve final: o título saiu do quadrangular decisivo (Uruguai 2 × 1 Brasil). "Alemanha" inclui a Alemanha Ocidental. Clique numa linha para abrir a edição.</p>
+</section>
+
+<section class="v" id="ed">
+ <h2 style="margin-top:6px">Edição por edição</h2>
+ <div class="years" id="yrs"></div>
+ <div class="tools"><input id="pq" type="search" placeholder="Filtrar artilheiro por nome" aria-label="Filtrar jogador"><span id="chips2"></span></div>
+ <div id="edv"></div>
+</section>
+
+<section class="v" id="le">
+ <h2 style="margin-top:6px">Maiores artilheiros de todas as Copas</h2>
+ <div class="grid g2"><div class="card"><div class="chart"><canvas id="c2" role="img" aria-label="Ranking histórico de artilheiros"></canvas></div></div>
+ <div class="grid" id="legs"></div></div>
+ <h2>Gols vs. assistências</h2>
+ <div class="tools" id="mode"><button class="act" data-m="b">Ambos</button><button data-m="g">Só gols</button><button data-m="a">Só assistências</button></div>
+ <div class="card"><div class="chart"><canvas id="c3" role="img" aria-label="Gols versus assistências"></canvas></div></div>
+ <p class="note">A FIFA só registra assistências desde 1966, e a base consolidada é incompleta: o gráfico mostra só os casos com dado confirmado. Em 2026, as fontes divergem em 1 assistência para Mbappé (3 ou 4).</p>
+</section>
+<p class="note" id="foot">Dados: títulos conforme sua planilha; finais, artilheiros e prêmios de 1930–2022 conforme registros históricos da FIFA; edição de 2026 conferida em reportagens (FIFA, Goal, Lance, Flashscore). Bandeiras via flagcdn.com, com sigla de reserva se a imagem falhar. Confira números críticos em fifa.com.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const RAW=`1930|Uruguai|Uruguai|Argentina|4 × 2||30/07/1930|Estádio Centenário, Montevidéu|70|18|Guillermo Stábile:Argentina:8:4;Pedro Cea:Uruguai:5|||Primeira Copa do Mundo.
+1934|Itália|Itália|Tchecoslováquia|2 × 1|Prorrogação|10/06/1934|Estádio Nacional do PNF, Roma|70|17|Oldřich Nejedlý:Tchecoslováquia:5;Angelo Schiavio:Itália:4;Edmund Conen:Alemanha:4|||
+1938|França|Itália|Hungria|4 × 2||19/06/1938|Stade Olympique de Colombes, Paris|84|18|Leônidas:Brasil:7:4;Gyula Zsengellér:Hungria:6;Silvio Piola:Itália:5|||
+1950|Brasil|Uruguai|Brasil|2 × 1||16/07/1950|Maracanã, Rio de Janeiro|88|22|Ademir:Brasil:8:6;Juan Schiaffino:Uruguai:5|||Sem final: jogo decisivo do quadrangular final (o "Maracanazo").
+1954|Suíça|Alemanha|Hungria|3 × 2||04/07/1954|Wankdorf, Berna|140|26|Sándor Kocsis:Hungria:11:5;Max Morlock:Alemanha:6;Josef Hügi:Suíça:6|||Maior média de gols da história: 5,38.
+1958|Suécia|Brasil|Suécia|5 × 2||29/06/1958|Råsunda, Solna|126|35|Just Fontaine:França:13:6;Pelé:Brasil:6;Helmut Rahn:Alemanha:6|||Fontaine fez 13 gols, recorde numa só Copa.
+1962|Chile|Brasil|Tchecoslováquia|3 × 1||17/06/1962|Estádio Nacional, Santiago|89|32|Garrincha:Brasil:4;Vavá:Brasil:4;Dražen Jerković:Iugoslávia:4|||Seis jogadores empataram com 4 gols.
+1966|Inglaterra|Inglaterra|Alemanha|4 × 2|Prorrogação|30/07/1966|Wembley, Londres|89|32|Eusébio:Portugal:9:6;Helmut Haller:Alemanha:6;Geoff Hurst:Inglaterra:4|||Hurst fez hat-trick na final.
+1970|México|Brasil|Itália|4 × 1||21/06/1970|Estádio Azteca, Cidade do México|95|32|Gerd Müller:Alemanha:10:6;Jairzinho:Brasil:7:6;Teófilo Cubillas:Peru:5|||Jairzinho marcou em todos os jogos do Brasil.
+1974|Alemanha|Alemanha|Holanda|2 × 1||07/07/1974|Olímpico, Munique|97|38|Grzegorz Lato:Polônia:7:7;Johan Neeskens:Holanda:5;Andrzej Szarmach:Polônia:5|||
+1978|Argentina|Argentina|Holanda|3 × 1|Prorrogação|25/06/1978|Monumental de Núñez, Buenos Aires|102|38|Mario Kempes:Argentina:6:7;Rob Rensenbrink:Holanda:5;Teófilo Cubillas:Peru:5|||
+1982|Espanha|Itália|Alemanha|3 × 1||11/07/1982|Santiago Bernabéu, Madri|146|52|Paolo Rossi:Itália:6:7;Karl-Heinz Rummenigge:Alemanha:5;Zico:Brasil:4|Paolo Rossi:Itália||
+1986|México|Argentina|Alemanha|3 × 2||29/06/1986|Estádio Azteca, Cidade do México|132|52|Gary Lineker:Inglaterra:6:5;Diego Maradona:Argentina:5:7;Careca:Brasil:5|Diego Maradona:Argentina|Diego Maradona:Argentina:5|
+1990|Itália|Alemanha|Argentina|1 × 0||08/07/1990|Estádio Olímpico, Roma|115|52|Salvatore Schillaci:Itália:6:7;Tomáš Skuhravý:Tchecoslováquia:5;Roger Milla:Camarões:4|Salvatore Schillaci:Itália||Média de gols mais baixa até então: 2,21.
+1994|EUA|Brasil|Itália|0 × 0|Pênaltis 3–2|17/07/1994|Rose Bowl, Pasadena|141|52|Hristo Stoichkov:Bulgária:6:7;Oleg Salenko:Rússia:6:3;Romário:Brasil:5:7|Romário:Brasil||Primeira final decidida nos pênaltis.
+1998|França|França|Brasil|3 × 0||12/07/1998|Stade de France, Saint-Denis|171|64|Davor Šuker:Croácia:6:7;Christian Vieri:Itália:5;Gabriel Batistuta:Argentina:5|Ronaldo:Brasil||Primeira Copa com 32 seleções.
+2002|Coreia do Sul/Japão|Brasil|Alemanha|2 × 0||30/06/2002|Estádio Internacional, Yokohama|161|64|Ronaldo:Brasil:8:7;Rivaldo:Brasil:5:7;Miroslav Klose:Alemanha:5:7|Oliver Kahn:Alemanha||Ronaldo fez os dois gols da final.
+2006|Alemanha|Itália|França|1 × 1|Pênaltis 5–3|09/07/2006|Estádio Olímpico, Berlim|147|64|Miroslav Klose:Alemanha:5:7;Hernán Crespo:Argentina:3;Ronaldo:Brasil:3|Zinedine Zidane:França||
+2010|África do Sul|Espanha|Holanda|1 × 0|Prorrogação|11/07/2010|Soccer City, Joanesburgo|145|64|Thomas Müller:Alemanha:5:7;Diego Forlán:Uruguai:5:7;David Villa:Espanha:5:7|Diego Forlán:Uruguai||Primeiro título europeu fora da Europa.
+2014|Brasil|Alemanha|Argentina|1 × 0|Prorrogação|13/07/2014|Maracanã, Rio de Janeiro|171|64|James Rodríguez:Colômbia:6:5;Thomas Müller:Alemanha:5:7;Lionel Messi:Argentina:4:7|Lionel Messi:Argentina||Klose superou Ronaldo e chegou a 16 gols.
+2018|Rússia|França|Croácia|4 × 2||15/07/2018|Luzhniki, Moscou|169|64|Harry Kane:Inglaterra:6;Antoine Griezmann:França:4;Romelu Lukaku:Bélgica:4|Luka Modrić:Croácia||
+2022|Catar|Argentina|França|3 × 3|Pênaltis 4–2|18/12/2022|Lusail, Lusail|172|64|Kylian Mbappé:França:8:7;Lionel Messi:Argentina:7:7;Olivier Giroud:França:4;Julián Álvarez:Argentina:4|Lionel Messi:Argentina|Lionel Messi:Argentina:3|Mbappé fez hat-trick na final.
+2026|EUA/Canadá/México|Espanha|Argentina|1 × 0|Prorrogação|19/07/2026|MetLife Stadium, East Rutherford (Nova Jersey)|308|104|Kylian Mbappé:França:10:8;Lionel Messi:Argentina:8;Erling Haaland:Noruega:7;Jude Bellingham:Inglaterra:7|Rodri:Espanha|Kylian Mbappé:França:4;Lionel Messi:Argentina:4|Ferran Torres marcou na prorrogação. Primeira Copa com 48 seleções. Terceiro lugar: Inglaterra 6 × 4 França.`;
+const E=RAW.split('\n').map(l=>{const p=l.split('|'),pl=s=>s?s.split(';').map(q=>{const a=q.split(':');return{n:a[0],t:a[1],g:+a[2],m:a[3]?+a[3]:null}}):[];
+ return{y:+p[0],h:p[1],c:p[2],v:p[3],s:p[4],x:p[5],d:p[6],st:p[7],g:+p[8],m:+p[9],sc:pl(p[10]),bo:p[11]?p[11].split(':'):null,as:pl(p[12]),nt:p[13]||''}});
+const F={Uruguai:'uy',Argentina:'ar',Itália:'it',Hungria:'hu',Brasil:'br',Alemanha:'de',França:'fr',Suécia:'se',Holanda:'nl',Inglaterra:'gb-eng',Espanha:'es',Croácia:'hr',Polônia:'pl',Peru:'pe',Portugal:'pt',Bulgária:'bg',Rússia:'ru',Suíça:'ch',Camarões:'cm',Bélgica:'be',Noruega:'no',Colômbia:'co',EUA:'us',Canadá:'ca',México:'mx',Chile:'cl',Catar:'qa','Coreia do Sul':'kr',Japão:'jp','África do Sul':'za'};
+const CL={França:'#1F3BFF',Alemanha:'#0A0B2E',Argentina:'#4FA8FF',Brasil:'#00B86B',Portugal:'#F0244A',Hungria:'#F0244A'};
+const N=n=>n.toLocaleString('pt-BR'),D2=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function badge(n){const s=document.createElement('span');s.className='fb';s.textContent=n.slice(0,3).toUpperCase();s.title=n;return s}
+function flag(n){const c=n.split('/')[0];if(!F[c])return'<span class="fb" title="'+c+'">'+c.slice(0,3).toUpperCase()+'</span>';
+ return'<img class="fl" src="https://flagcdn.com/w40/'+F[c]+'.png" alt="'+c+'" title="'+c+'" loading="lazy" onerror="this.replaceWith(badge(\''+c+'\'))">'}
+const sil=(t,k)=>'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="11" fill="'+(CL[t]||'#7A3CFF')+'"/><path d="M10 64c2-19 12-26 22-26s20 7 22 26z" fill="'+(CL[t]||'#7A3CFF')+'"/>'+(k?'<text x="32" y="58" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" fill="#fff">'+k+'</text>':'')+'</svg>';
+const S={t:null,y:2026,pq:'',q:'',pl:null};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const $=id=>document.getElementById(id);
+function tab(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='ed')renderEd();scrollTo(0,0)}
+function goEd(y){S.y=y;tab('ed')}
+function setTeam(t){S.t=S.t===t?null:t;renderTitles();renderFinals();renderEd();chips()}
+function chips(){const h=S.t?'<span class="chip">'+flag(S.t)+' '+S.t+' <button onclick="setTeam(S.t)" aria-label="Limpar filtro">Limpar</button></span>':'';$('chips').innerHTML=h;$('chips2').innerHTML=h}
+function hostH(h){return h.split('/').map(x=>flag(x)+' '+x).join('<br>')}
+/* titulos */
+const T={};E.forEach(e=>(T[e.c]=T[e.c]||[]).push(e.y));
+const TS=Object.entries(T).sort((a,b)=>b[1].length-a[1].length||a[1][0]-b[1][0]);
+function renderTitles(){$('titles').innerHTML=TS.map(([t,ys])=>'<button class="r'+(S.t===t?' on':'')+'" onclick="setTeam(\''+t+'\')"><span>'+flag(t)+' <b>'+t+'</b></span><span><div class="bar" style="width:'+(ys.length/5*100)+'%">'+ys.length+(ys.length>1?' títulos':' título')+'</div><small>'+ys.join(' · ')+'</small></span></button>').join('')}
+/* kpis */
+const TG=E.reduce((a,e)=>a+e.g,0),TM=E.reduce((a,e)=>a+e.m,0);
+$('kpis').innerHTML=[[E.length,'edições disputadas (1930–2026)'],[TS.length,'seleções campeãs'],[N(TG),'gols em '+N(TM)+' jogos'],[D2(TG/TM),'gols por jogo, média histórica']].map(k=>'<div class="card kpi"><b>'+k[0]+'</b>'+k[1]+'</div>').join('');
+/* finais */
+function renderFinals(){const q=norm(S.q);const r=E.filter(e=>(!S.t||e.c===S.t||e.v===S.t)&&(!q||norm([e.y,e.h,e.c,e.v,e.st].join(' ')).includes(q)));
+ $('tb').innerHTML=r.length?r.map(e=>'<tr tabindex="0" onclick="goEd('+e.y+')" onkeydown="if(event.key===\'Enter\')goEd('+e.y+')"><td class="y">'+e.y+'</td><td>'+hostH(e.h)+'</td><td class="ch">'+flag(e.c)+' '+e.c+'</td><td class="sc">'+e.s+(e.x?'<small>'+e.x+'</small>':'')+'</td><td>'+flag(e.v)+' '+e.v+'</td><td>'+e.d+'</td><td>'+e.st+'</td></tr>').join(''):'<tr><td colspan="7"><div class="empty">Nenhuma final encontrada. Limpe os filtros.</div></td></tr>'}
+/* edicao */
+function renderEd(){const e=E.find(x=>x.y===S.y);if(!e)return;
+ $('yrs').innerHTML=E.map(x=>'<button class="'+(x.y===S.y?'on':'')+'" onclick="S.y='+x.y+';renderEd()">'+x.y+'</button>').join('');
+ const q=norm(S.pq);let sc=e.sc.filter(p=>(!S.t||p.t===S.t)&&(!q||norm(p.n).includes(q)));
+ const top=e.sc[0].g;
+ let h='<div class="card final"><div class="t">'+flag(e.c)+e.c+'<br><small>Campeão</small></div><div class="s">'+e.s+'</div><div class="t">'+flag(e.v)+e.v+'<br><small>Vice</small></div><small>'+e.d+' · '+e.st+(e.x?' · '+e.x:'')+' · Sede: '+e.h.split('/').join(', ')+'</small></div>';
+ h+='<div class="grid g4" style="margin-top:14px"><div class="card kpi"><b>'+N(e.g)+'</b>gols</div><div class="card kpi"><b>'+e.m+'</b>jogos</div><div class="card kpi"><b>'+D2(e.g/e.m)+'</b>gols por jogo</div><div class="card kpi"><b>'+top+'</b>gols do artilheiro</div></div>';
+ if(e.nt)h+='<p style="margin-top:12px"><b>Em destaque:</b> '+e.nt+'</p>';
+ h+='<h2>Artilheiros</h2>'+(sc.length?'<div class="grid g2">'+sc.map(p=>'<div class="card pc'+(p.g===top?' hl':'')+'">'+sil(p.t)+'<div><h4>'+p.n+'</h4>'+flag(p.t)+' '+p.t+'<br><span class="n">'+p.g+'</span> gols'+(p.m?' em '+p.m+' jogos':'')+(p.g===top?' · <small>artilheiro da edição</small>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Nenhum artilheiro listado com esse filtro nesta edição.</div>');
+ h+='<h2>Prêmios e assistências</h2><div class="grid g2"><div class="card pc">'+(e.bo?sil(e.bo[1]):sil(''))+'<div><h4>Bola de Ouro</h4>'+(e.bo?flag(e.bo[1])+' '+e.bo[0]:'<small>Prêmio criado em 1982 (nesta lista).</small>')+'</div></div>';
+ h+='<div class="card"><h4 style="font:400 20px var(--d)">Assistências</h4>'+(e.as.length?e.as.map(p=>flag(p.t)+' '+p.n+': <b>'+p.g+'</b>').join('<br>')+'<br><small style="color:var(--mut)">Registro FIFA (pode haver empatados).</small>':'<small style="color:var(--mut)">Sem registro consolidado confirmado para esta edição.</small>')+'</div></div>';
+ $('edv').innerHTML=h}
+/* lendas */
+const L=[['Kylian Mbappé','França',22,'10',3],['Lionel Messi','Argentina',21,'10',6],['Miroslav Klose','Alemanha',16,'11',4],['Ronaldo Fenômeno','Brasil',15,'9',3],['Gerd Müller','Alemanha',14,'13',2],['Just Fontaine','França',13,'17',1],['Pelé','Brasil',12,'10',4],['Jürgen Klinsmann','Alemanha',11,'',3],['Sándor Kocsis','Hungria',11,'',1],['Gabriel Batistuta','Argentina',10,'',3]];
+function renderLegs(){$('legs').innerHTML=L.slice(0,5).map(p=>'<div class="card pc'+(S.pl===p[0]?' hl':'')+'">'+sil(p[1],p[3])+'<div><h4>'+p[0]+'</h4>'+flag(p[1])+' '+p[1]+' · atacante<br><span class="n">'+p[2]+'</span> gols em '+p[4]+(p[4]>1?' Copas':' Copa')+'</div></div>').join('')}
+/* graficos */
+if(typeof Chart==='undefined'){document.querySelectorAll('.chart').forEach(c=>c.innerHTML='<div class="empty">Não foi possível carregar o Chart.js. Verifique a conexão e recarregue.</div>')}
+else{
+Chart.defaults.font.family="Inter,system-ui,sans-serif";Chart.defaults.color='#0A0B2E';
+const tip={backgroundColor:'#0A0B2E',padding:12,titleFont:{size:14,weight:'800'},cornerRadius:6};
+new Chart($('c1'),{data:{labels:E.map(e=>e.y),datasets:[{type:'bar',label:'Gols',data:E.map(e=>e.g),backgroundColor:E.map(e=>e.y===2026?'#FFD000':'#1F3BFF'),borderColor:'#0A0B2E',borderWidth:1.5,yAxisID:'y'},{type:'line',label:'Gols por jogo',data:E.map(e=>+(e.g/e.m).toFixed(2)),borderColor:'#F0244A',backgroundColor:'#F0244A',tension:.4,pointRadius:3,yAxisID:'y1'}]},
+ options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},onClick:(ev,els)=>{if(els.length)goEd(E[els[0].index].y)},onHover:(ev,els)=>{ev.native.target.style.cursor=els.length?'pointer':'default'},
+ scales:{y:{title:{display:true,text:'Gols'},ticks:{callback:v=>N(v)}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'Gols por jogo'},min:0,ticks:{callback:v=>D2(v)}}},
+ plugins:{tooltip:{...tip,callbacks:{title:i=>{const e=E[i[0].dataIndex];return'Copa '+e.y+' · '+e.h.split('/').join(', ')},label:c=>c.dataset.label+': '+(c.dataset.yAxisID==='y'?N(c.parsed.y):D2(c.parsed.y)),afterBody:i=>{const e=E[i[0].dataIndex];return['Jogos: '+e.m,'Campeão: '+e.c+' ('+e.s+')']}}}}}});
+new Chart($('c2'),{type:'bar',data:{labels:L.map(p=>p[0]),datasets:[{label:'Gols em Copas',data:L.map(p=>p[2]),backgroundColor:L.map((p,i)=>i===0?'#FFD000':'#1F3BFF'),borderColor:'#0A0B2E',borderWidth:1.5}]},
+ options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,onClick:(ev,els)=>{if(els.length){S.pl=L[els[0].index][0];renderLegs()}},scales:{x:{ticks:{callback:v=>N(v)}}},plugins:{legend:{display:false},tooltip:{...tip,callbacks:{afterLabel:c=>{const p=L[c.dataIndex];return p[1]+' · '+p[4]+(p[4]>1?' Copas':' Copa')}}}}}});
+const A=[['Maradona 1986',5,5],['Mbappé 2022',8,2],['Messi 2022',7,3],['Mbappé 2026',10,4],['Messi 2026',8,4]];
+const c3=new Chart($('c3'),{type:'bar',data:{labels:A.map(a=>a[0]),datasets:[{label:'Gols',data:A.map(a=>a[1]),backgroundColor:'#1F3BFF',borderColor:'#0A0B2E',borderWidth:1.5},{label:'Assistências',data:A.map(a=>a[2]),backgroundColor:'#00B86B',borderColor:'#0A0B2E',borderWidth:1.5}]},
+ options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}},plugins:{tooltip:{...tip}}}});
+$('mode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;c3.setDatasetVisibility(0,m!=='a');c3.setDatasetVisibility(1,m!=='g');c3.update();document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('act',b===e.target))})}
+/* init */
+$('nav').addEventListener('click',e=>{if(e.target.dataset.v)tab(e.target.dataset.v)});
+$('q').addEventListener('input',e=>{S.q=e.target.value;renderFinals()});
+$('pq').addEventListener('input',e=>{S.pq=e.target.value;renderEd()});
+renderTitles();renderFinals();renderEd();renderLegs();chips();
+</script>
+</body>
+</html>
